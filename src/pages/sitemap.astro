@@ -1,0 +1,104 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { BRANDS } from '../data/brands';
+import { CLIENTS } from '../data/clients';
+import { TOOLS_LIST } from '../data/tools';
+import { DICTIONARY_TERMS } from '../data/dictionary';
+
+const knowledge = await getCollection('knowledge');
+---
+
+<BaseLayout
+  title="HTML 网站地图（全站栏目与内容总索引）｜机场夯"
+  description="机场夯全站 HTML 网站地图：汇总核心支柱页、10 个价格研究专题、30 家品牌档案、9 大客户端指南、12 款工具、40 个词典词条与全部深度文章。"
+  canonicalPath="/sitemap/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: 'HTML 网站地图', url: '/sitemap/' },
+  ]}
+>
+  <section class="stage-midnight text-[#F3F0E8] py-10 border-b border-[#B49A6A]/35">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-2">
+      <span class="font-mono-num text-xs font-bold text-[#D7BF91]">HTML SITEMAP</span>
+      <h1 class="font-serif-display text-3xl sm:text-4xl font-extrabold">机场夯 HTML 全站地图</h1>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-10 text-xs">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-white border border-[#D9D3C4] p-5 space-y-2">
+        <h2 class="font-serif-display text-base font-bold text-[#102D25]">核心支柱与价格研究</h2>
+        <ul class="space-y-1.5">
+          <li><a href="/" class="hover:text-[#B64B3E]">首页</a></li>
+          <li><a href="/recommend/" class="hover:text-[#B64B3E]">机场推荐完整指南</a></li>
+          <li><a href="/ranking/" class="hover:text-[#B64B3E]">30 家完整排行榜</a></li>
+          <li><a href="/airport-prices/" class="hover:text-[#B64B3E]">套餐价格数据库</a></li>
+          <li><a href="/cheap-airports/" class="hover:text-[#B64B3E]">便宜机场推荐</a></li>
+          <li><a href="/value-airports/" class="hover:text-[#B64B3E]">高性价比单 GB 榜</a></li>
+          <li><a href="/stable-airports/" class="hover:text-[#B64B3E]">稳定专线机场</a></li>
+          <li><a href="/annual-plans/" class="hover:text-[#B64B3E]">年付套餐比较</a></li>
+          <li><a href="/one-time-plans/" class="hover:text-[#B64B3E]">一次性不限时研究</a></li>
+          <li><a href="/price-history/" class="hover:text-[#B64B3E]">价格变动记录</a></li>
+          <li><a href="/comparisons/" class="hover:text-[#B64B3E]">品牌横向比较</a></li>
+          <li><a href="/budget/" class="hover:text-[#B64B3E]">按预算及使用量选择</a></li>
+          <li><a href="/coupons/" class="hover:text-[#B64B3E]">优惠码与适用条件</a></li>
+          <li><a href="/airport-reviews/" class="hover:text-[#B64B3E]">品牌评测汇总</a></li>
+        </ul>
+      </div>
+
+      <div class="bg-white border border-[#D9D3C4] p-5 space-y-2">
+        <h2 class="font-serif-display text-base font-bold text-[#102D25]">12 款独立实用工具</h2>
+        <ul class="space-y-1.5">
+          <li><a href="/tools/" class="font-bold hover:text-[#B64B3E]">工具中心总览</a></li>
+          {TOOLS_LIST.map((t) => (
+            <li><a href={`/tools/${t.slug}/`} class="hover:text-[#B64B3E]">{t.code}. {t.title}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="bg-white border border-[#D9D3C4] p-5 space-y-2">
+        <h2 class="font-serif-display text-base font-bold text-[#102D25]">客户端、信任与规范</h2>
+        <ul class="space-y-1.5">
+          <li><a href="/clients/" class="font-bold hover:text-[#B64B3E]">客户端总览</a></li>
+          {CLIENTS.map((c) => (
+            <li><a href={`/clients/${c.slug}/`} class="hover:text-[#B64B3E]">{c.name}</a></li>
+          ))}
+          <li class="pt-2 border-t border-[#EAE5D9]"><a href="/about/" class="hover:text-[#B64B3E]">关于机场夯</a></li>
+          <li><a href="/methodology/" class="hover:text-[#B64B3E]">推荐与评测方法</a></li>
+          <li><a href="/editorial-policy/" class="hover:text-[#B64B3E]">内容编辑规范与纠错</a></li>
+          <li><a href="/changelog/" class="hover:text-[#B64B3E]">资料更新记录</a></li>
+          <li><a href="/privacy/" class="hover:text-[#B64B3E]">隐私政策</a></li>
+          <li><a href="/terms/" class="hover:text-[#B64B3E]">使用条款与免责声明</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="bg-white border border-[#D9D3C4] p-5">
+      <h2 class="font-serif-display text-base font-bold text-[#102D25] mb-3">30 家品牌独立档案</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-6 gap-2">
+        {BRANDS.map((b) => (
+          <a href={`/brands/${b.slug}/`} class="hover:text-[#B64B3E]">#{String(b.rank).padStart(2, '0')} {b.name}</a>
+        ))}
+      </div>
+    </div>
+
+    <div class="bg-white border border-[#D9D3C4] p-5">
+      <h2 class="font-serif-display text-base font-bold text-[#102D25] mb-3">40 个网络研究词典词条</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        {DICTIONARY_TERMS.map((t) => (
+          <a href={`/dictionary/${t.slug}/`} class="hover:text-[#B64B3E]">{t.term}</a>
+        ))}
+      </div>
+    </div>
+
+    <div class="bg-white border border-[#D9D3C4] p-5">
+      <h2 class="font-serif-display text-base font-bold text-[#102D25] mb-3">深度研究文章（{knowledge.length} 篇）</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+        {knowledge.map((k) => (
+          <a href={`/knowledge/${k.id}/`} class="hover:text-[#B64B3E] truncate">{k.data.title}</a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

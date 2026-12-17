@@ -1,0 +1,186 @@
+---
+import { TOP_SIX_BRANDS } from '../data/brands';
+import BotanicalOrnament from './BotanicalOrnament.astro';
+---
+
+<div class="sculpture-perspective relative">
+  <!-- 底层环境投影，增强空间立体感 -->
+  <div
+    aria-hidden="true"
+    class="hidden lg:block absolute -inset-3 translate-y-4 translate-x-2 bg-[#193F32]/10 blur-2xl rounded-sm pointer-events-none"
+  ></div>
+
+  <div
+    id="topographic-sculpture-stage"
+    class="sculpture-stage sculpture-stage-rest glass-vitrine relative p-4 sm:p-5 overflow-hidden"
+  >
+    <!-- 角落香槟铜定位角标 -->
+    <span aria-hidden="true" class="absolute top-2 left-2 w-2.5 h-2.5 border-t border-l border-[#B59B70]"></span>
+    <span aria-hidden="true" class="absolute top-2 right-2 w-2.5 h-2.5 border-t border-r border-[#B59B70]"></span>
+    <span aria-hidden="true" class="absolute bottom-2 left-2 w-2.5 h-2.5 border-b border-l border-[#B59B70]"></span>
+    <span aria-hidden="true" class="absolute bottom-2 right-2 w-2.5 h-2.5 border-b border-r border-[#B59B70]"></span>
+
+    <!-- 角落植物雕刻线描 -->
+    <BotanicalOrnament variant="leaf" class="w-16 h-16 absolute -top-1 -right-1 opacity-45 pointer-events-none" />
+
+    <!-- 顶部博物馆展品铭牌 -->
+    <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-[#B59B70]/40 relative z-10">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="font-mono-num text-[11px] font-bold tracking-[0.14em] uppercase text-[#A83D35] whitespace-nowrap shrink-0">PLATE N°01</span>
+        <span class="text-xs text-[#5A5B53] truncate">立体地形航线图鉴</span>
+      </div>
+      <span class="stamp-burgundy stamp-reveal font-mono-num text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider bg-white/75 shrink-0 whitespace-nowrap">
+        3D RELIEF · 2026
+      </span>
+    </div>
+
+    <!-- 立体地形浮雕 + 玻璃反射层 -->
+    <div class="relative my-3.5 parchment-panel border border-[#B59B70]/45 p-3 overflow-hidden">
+      <!-- 玻璃斜向高光层 -->
+      <div
+        aria-hidden="true"
+        class="absolute inset-0 bg-gradient-to-tr from-transparent via-white/30 to-transparent pointer-events-none z-20"
+      ></div>
+
+      <svg
+        viewBox="0 0 440 210"
+        fill="none"
+        class="w-full h-auto block contour-float relative z-10"
+        role="img"
+        aria-label="机场夯 3D 地形浮雕与全球节点坐标装置"
+      >
+        <defs>
+          <linearGradient id="emeraldRelief" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#193F32" stop-opacity="0.22" />
+            <stop offset="60%" stop-color="#788568" stop-opacity="0.14" />
+            <stop offset="100%" stop-color="#B59B70" stop-opacity="0.08" />
+          </linearGradient>
+          <linearGradient id="emeraldPeak" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#193F32" stop-opacity="0.34" />
+            <stop offset="100%" stop-color="#193F32" stop-opacity="0.04" />
+          </linearGradient>
+          <filter id="ribbonShadow" x="-10%" y="-10%" width="120%" height="130%">
+            <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#193F32" flood-opacity="0.22" />
+          </filter>
+        </defs>
+
+        <!-- 建筑测绘经纬细线 -->
+        <g stroke="#B59B70" stroke-opacity="0.28" stroke-width="0.6">
+          <line x1="0" y1="42" x2="440" y2="42" />
+          <line x1="0" y1="105" x2="440" y2="105" stroke-dasharray="3 4" />
+          <line x1="0" y1="168" x2="440" y2="168" />
+          <line x1="88" y1="0" x2="88" y2="210" />
+          <line x1="220" y1="0" x2="220" y2="210" stroke-dasharray="3 4" />
+          <line x1="352" y1="0" x2="352" y2="210" />
+        </g>
+
+        <!-- 第一层（底部山体阴影浮雕） -->
+        <path
+          d="M16 176 C70 142, 118 158, 168 118 C218 78, 272 106, 330 74 C368 54, 404 68, 428 84 L428 196 L16 196 Z"
+          fill="url(#emeraldRelief)"
+        />
+        <!-- 第二层（森林绿地形阶梯） -->
+        <path
+          d="M28 164 C82 128, 130 142, 178 104 C228 66, 280 90, 336 62 C372 44, 402 58, 422 72 L422 180 L28 180 Z"
+          fill="url(#emeraldPeak)"
+          stroke="#193F32"
+          stroke-opacity="0.28"
+          stroke-width="1"
+        />
+
+        <!-- 立体等高线簇 -->
+        <g stroke="#788568" stroke-linecap="round">
+          <path d="M22 152 C74 122, 124 134, 172 96 C220 58, 276 80, 328 54 C364 38, 398 48, 424 62" stroke-width="1.0" stroke-opacity="0.65" />
+          <path d="M36 136 C86 108, 132 118, 180 82 C226 48, 278 66, 326 44 C358 30, 390 38, 414 48" stroke-width="0.85" stroke-opacity="0.45" />
+          <path d="M52 118 C96 94, 138 102, 184 70 C228 38, 276 54, 320 34" stroke-width="0.7" stroke-opacity="0.35" stroke-dasharray="4 3" />
+          <path d="M18 176 C84 156, 138 164, 196 132 C254 100, 306 118, 366 94 C392 84, 412 88, 426 96" stroke="#B59B70" stroke-width="0.9" stroke-opacity="0.6" />
+        </g>
+
+        <!-- 立体航线丝带（带空间投影） -->
+        <g filter="url(#ribbonShadow)">
+          <path d="M154 132 Q208 66 258 84" stroke="#193F32" stroke-width="1.8" class="route-path-animate" />
+          <path d="M154 132 Q132 162 104 166" stroke="#193F32" stroke-width="1.5" class="route-path-animate" />
+          <path d="M154 132 Q256 44 378 64" stroke="#A83D35" stroke-width="2.1" class="route-path-animate" />
+          <path d="M258 84 Q324 54 378 64" stroke="#B59B70" stroke-width="1.3" stroke-dasharray="4 3" />
+          <path d="M104 166 Q66 124 46 66" stroke="#193F32" stroke-width="1.2" stroke-dasharray="3 3" stroke-opacity="0.75" />
+        </g>
+
+        <!-- 精致机场代码坐标锚点 -->
+        <g class="font-mono-num" font-size="9" fill="#24251F">
+          <circle cx="154" cy="132" r="5" fill="#A83D35" stroke="#FFFFFF" stroke-width="1.8" />
+          <text x="163" y="135" font-weight="700" fill="#A83D35">HKG · 22°N</text>
+
+          <circle cx="182" cy="116" r="3" fill="#193F32" stroke="#FFFFFF" stroke-width="1" />
+          <text x="190" y="119" font-weight="600">TWN</text>
+
+          <circle cx="258" cy="84" r="4" fill="#193F32" stroke="#FFFFFF" stroke-width="1.4" />
+          <text x="266" y="87" font-weight="700">TYO · 35°N</text>
+
+          <circle cx="104" cy="166" r="3.8" fill="#193F32" stroke="#FFFFFF" stroke-width="1.4" />
+          <text x="112" y="169" font-weight="600">SIN · 01°N</text>
+
+          <circle cx="378" cy="64" r="4.8" fill="#A83D35" stroke="#FFFFFF" stroke-width="1.8" />
+          <text x="314" y="50" font-weight="700" fill="#24251F">LAX · 118°W</text>
+
+          <circle cx="46" cy="66" r="3.5" fill="#788568" stroke="#FFFFFF" stroke-width="1.2" />
+          <text x="54" y="69" font-weight="600">FRA · 08°E</text>
+        </g>
+      </svg>
+
+      <!-- 底部坐标标尺 -->
+      <div class="mt-2 pt-2 border-t border-[#B59B70]/35 flex items-center justify-between text-[10px] font-mono-num text-[#5A5B53]">
+        <span>DATUM: WGS-84 // IEPL / IPLC / BGP</span>
+        <span class="text-[#193F32] font-bold">ELEV. 01–06</span>
+      </div>
+    </div>
+
+    <!-- 展柜下方：前三甲馆藏索引卡 -->
+    <div class="space-y-2 relative z-10">
+      <div class="flex items-center justify-between text-[11px] font-mono-num">
+        <span class="font-bold text-[#193F32] uppercase tracking-[0.16em]">CURATED TOP 03 // 馆藏优先索引</span>
+        <a href="#top6-ranking" class="text-[#A83D35] hover:underline font-semibold">完整前六 →</a>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        {TOP_SIX_BRANDS.slice(0, 3).map((b) => (
+          <a
+            href={`/brands/${b.slug}/`}
+            class="bg-white/95 border border-[#D8D2C5] hover:border-[#B59B70] px-2.5 py-2 transition-all group"
+          >
+            <div class="flex items-center justify-between">
+              <span class="font-mono-num text-[10px] font-bold text-[#A83D35]">0{b.rank}</span>
+              <span class="font-mono-num text-[10px] text-[#788568]">{b.monthlyEntryPrice !== null ? `¥${b.monthlyEntryPrice}` : '—'}</span>
+            </div>
+            <div class="text-xs font-serif-display font-bold text-[#24251F] group-hover:text-[#193F32] truncate mt-0.5">
+              {b.name}
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    const stage = document.getElementById('topographic-sculpture-stage');
+    if (!stage) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.innerWidth < 1024) return;
+
+    const parent = stage.parentElement;
+    if (!parent) return;
+
+    parent.addEventListener('mousemove', function (e) {
+      const rect = parent.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      const rotateY = (-6 + x * 6).toFixed(2);
+      const rotateX = (7 - y * 6).toFixed(2);
+      stage.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+    });
+
+    parent.addEventListener('mouseleave', function () {
+      stage.style.transform = '';
+    });
+  })();
+</script>

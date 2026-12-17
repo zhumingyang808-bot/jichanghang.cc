@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="使用条款与免责声明｜机场夯"
+  description="机场夯（jichanghang.cc）网站使用条款、网络技术信息参考边界与免责声明。"
+  canonicalPath="/terms/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '使用条款', url: '/terms/' },
+  ]}
+>
+  <section class="stage-midnight text-[#F3F0E8] py-10 border-b border-[#B49A6A]/35">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 space-y-2">
+      <span class="font-mono-num text-xs font-bold text-[#D7BF91]">TERMS OF USE</span>
+      <h1 class="font-serif-display text-3xl sm:text-4xl font-extrabold">使用条款与合规声明</h1>
+    </div>
+  </section>
+
+  <section class="max-w-4xl mx-auto px-4 sm:px-6 py-10">
+    <div class="bg-white border border-[#D9D3C4] p-6 sm:p-8 prose-editorial">
+      <h2>一、信息参考属性</h2>
+      <p>机场夯（jichanghang.cc）提供的所有套餐价格、每 GB 成本核算、网络协议科普与客户端使用指南仅供网络技术研究与消费决策信息参考，不构成任何形式的商业担保或服务可用性承诺。</p>
+      <h2>二、第三方服务责任边界</h2>
+      <p>本站不直接运营任何跨境代理节点服务器。第三方品牌的价格变更、流量规则调整、服务中断或退款政策均由对应服务商独立承担与执行，用户在下单前请务必仔细阅读目标官网服务条款，优先以月付小额试水验证。</p>
+      <h2>三、合规使用原则</h2>
+      <p>请读者在所在国家或地区的法律法规框架下合理使用网络工具，不得利用相关技术从事任何违法违规行为。</p>
+    </div>
+  </section>
+</BaseLayout>

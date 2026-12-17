@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="评测与收录方法论：排名口径、价格计算与数据边界 | 机场夯"
+  description="说明机场夯 30 家品牌榜单的排序规则、每 GB 单价换算公式、站长实测口径以及资料核查更新机制。"
+  canonicalPath="/methodology/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '评测与收录方法论', url: '/methodology/' },
+  ]}
+>
+  <section class="max-w-4xl mx-auto px-4 sm:px-6 pt-10">
+    <div class="ticket-card p-6 sm:p-8 prose-editorial max-w-none">
+      <h1>评测与收录方法论</h1>
+      <p>为帮助读者清晰理解机场夯的数据来源与排序规则，本站公开以下方法论说明：</p>
+      <h2>一、榜单排序规则</h2>
+      <ul>
+        <li>前六名固定为快狸、极连云、光年梯、大佬云、光速云、暮光加速，依据站长实测与编辑推荐顺序展示。</li>
+        <li>第 7 至 30 名按统一数据库固定顺位归档，保证每次刷新与重建页面顺序一致。</li>
+        <li>若用户希望按“月付最低价”或“每 GB 单价最低”排序，可使用 <a href="/value-airports/">高性价比单价榜</a> 或 <a href="/tools/">交互筛选器</a>。</li>
+      </ul>
+      <h2>二、价格与每 GB 单价核算公式</h2>
+      <p>月付单价 = 实付月费 ÷ 月度可用流量（GB）；年付折算月均 = 年付实付总额 ÷ 12；一次性不限时单价 = 买断金额 ÷ 总流量（GB）。所有数值均以官方标价为基础，优惠码折扣以结算页面实际显示为准。</p>
+      <h2>三、实测声明与更新机制</h2>
+      <p>本站展示的品牌信息均来自站长实测与官方公开套餐资料核对。网络体验受本地运营商、时段与地区影响，建议首次购买优先选择月付入门方案进行本地实测。</p>
+    </div>
+  </section>
+</BaseLayout>

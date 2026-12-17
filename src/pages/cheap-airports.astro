@@ -1,0 +1,86 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { BRANDS, getUnitPricePerGb } from '../data/brands';
+
+const budgetMonthly = BRANDS.filter((b) => b.monthlyEntryPrice !== null && b.monthlyEntryPrice <= 20)
+  .sort((a, b) => (a.monthlyEntryPrice ?? 999) - (b.monthlyEntryPrice ?? 999));
+
+const budgetAnnual = BRANDS.filter((b) => b.annualPrice !== null)
+  .sort((a, b) => (a.annualPrice ?? 9999) - (b.annualPrice ?? 9999));
+---
+
+<BaseLayout
+  title="便宜机场推荐：¥15–¥20/月低门槛与年付特惠对比 | 机场夯"
+  description="汇总机场夯 30 家品牌中月付 ¥20 及以内的便宜机场与低门槛年付套餐，逐一列出实际应付金额、月度流量与单 GB 成本。"
+  canonicalPath="/cheap-airports/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '便宜机场推荐', url: '/cheap-airports/' },
+  ]}
+>
+  <section class="bg-[#F2F0E8] swiss-rule-grid py-10 border-b border-[#D8D2C5]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-3">
+      <span class="font-mono-num text-xs font-bold text-[#193F32] uppercase tracking-widest">BUDGET PICKS // ≤ ¥20/MO</span>
+      <h1 class="font-serif-display text-3xl sm:text-4xl font-extrabold text-[#24251F]">便宜机场推荐：低门槛月付与年付套餐清单</h1>
+      <p class="text-base text-[#5A5B53] max-w-3xl">
+        <strong class="text-[#24251F]">核心结论：</strong>当前数据库中月付门槛最低为 ¥15/月（逐光云 150GB，约 ¥0.100/GB），其次为光速云 ¥17/月（110GB）、极连云 ¥18/月（100GB）、光年梯 ¥18/月（110GB）；若追求专线全 1x 倍率，快狸小狸基础版 ¥22/月（150GB，8折码 kl888 折后 ¥17.60/月）；年付低门槛包括光年梯 ¥89/年（月流量 50GB）、暮光加速 ¥109/年（70GB/每30天）与快狸森狸 ¥120/年（符合优惠条件时 ¥96/年）。
+      </p>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 space-y-10">
+    <div>
+      <h2 class="font-serif-display text-2xl font-bold text-[#24251F] mb-4">月付 ¥20 及以内品牌（共 {budgetMonthly.length} 家）</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {budgetMonthly.map((b) => {
+          const unit = getUnitPricePerGb(b.monthlyEntryPrice, b.monthlyEntryTrafficGb);
+          return (
+            <div class="ticket-card p-5 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="font-mono-num text-xs font-bold text-[#A83D35]">#{b.rank}</span>
+                  <span class="font-mono-num text-sm font-bold text-[#193F32]">¥{b.monthlyEntryPrice}/月</span>
+                </div>
+                <h3 class="font-serif-display text-lg font-bold text-[#24251F] mt-2">
+                  <a href={`/brands/${b.slug}/`} class="hover:text-[#193F32]">{b.name}</a>
+                </h3>
+                <p class="text-xs text-[#5A5B53] mt-1">
+                  入门流量：{b.monthlyEntryTrafficGb ? `${b.monthlyEntryTrafficGb} GB/月` : '以官网为准'}
+                  {unit ? ` · 约 ¥${unit}/GB` : ''}
+                </p>
+              </div>
+              <div class="pt-3 border-t border-dashed border-[#D8D2C5] flex items-center justify-between text-xs">
+                {b.couponCode ? (
+                  <button type="button" data-copy-coupon={b.couponCode} class="stamp-vermilion font-mono-num font-bold px-2 py-0.5">
+                    券: {b.couponCode}
+                  </button>
+                ) : <span class="text-[#5A5B53]">暂无优惠码</span>}
+                <a href={`/brands/${b.slug}/`} class="font-semibold text-[#A83D35]">档案详情 →</a>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+
+    <div>
+      <h2 class="font-serif-display text-2xl font-bold text-[#24251F] mb-4">低门槛年付方案（单独列出年付总额与折算月均）</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {budgetAnnual.map((b) => (
+          <div class="ticket-card p-5">
+            <div class="flex items-center justify-between">
+              <h3 class="font-serif-display text-lg font-bold text-[#24251F]">
+                <a href={`/brands/${b.slug}/`} class="hover:text-[#193F32]">#{b.rank} {b.name}</a>
+              </h3>
+              <span class="font-mono-num text-base font-bold text-[#193F32]">¥{b.annualPrice}/年</span>
+            </div>
+            <p class="text-sm text-[#5A5B53] mt-2">
+              折合月均约 ¥{((b.annualPrice || 0) / 12).toFixed(2)}/月 · 每月流量 {b.annualTrafficGb ?? '—'} GB。
+              {b.couponCode ? ` 可测试优惠码 ${b.couponCode}。` : ''}
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

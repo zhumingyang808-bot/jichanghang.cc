@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DecisionTools from '../components/DecisionTools.astro';
+import { TOOLS_LIST } from '../data/tools';
+---
+
+<BaseLayout
+  title="机场选型计算工具中心：12 款独立价格、单价、倍率与流量工具 | 机场夯"
+  description="机场夯独立工具中心：提供每 GB 成本计算器、实际使用成本、月付年付比较、年付折算、一次性周期估算、流量倍率、视频流量、带宽换算、多品牌自由对比等 12 款实用工具。"
+  canonicalPath="/tools/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '计算工具中心', url: '/tools/' },
+  ]}
+>
+  <section class="stage-midnight text-[#F3F0E8] py-10 border-b border-[#B49A6A]/35">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-3">
+      <span class="font-mono-num text-xs font-bold text-[#D7BF91] uppercase tracking-widest">COMPUTATION HUB // 12 TOOLS</span>
+      <h1 class="font-serif-display text-3xl sm:text-4xl font-extrabold">机场夯消费决策与价格计算工具中心</h1>
+      <p class="text-sm sm:text-base text-[#A7B2A1] max-w-3xl">
+        全部 12 款计算器与筛选工具均基于 <code>src/data/brands.ts</code> 与 <code>src/utils/pricing.ts</code> 运行，提供独立 URL、明确公式、计算示例与边界校验。
+      </p>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-12">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      {TOOLS_LIST.map((t) => (
+        <a href={`/tools/${t.slug}/`} class="bg-white border border-[#D9D3C4] hover:border-[#102D25] p-5 flex flex-col justify-between transition-colors group">
+          <div>
+            <div class="flex items-center justify-between text-xs font-mono-num">
+              <span class="font-bold text-[#B64B3E]">TOOL {t.code}</span>
+              <span class="text-[#102D25] group-hover:underline">打开独立工具 →</span>
+            </div>
+            <h2 class="font-serif-display text-lg font-bold text-[#252923] mt-2">{t.title}</h2>
+            <p class="text-xs text-[#585D54] mt-1.5 leading-relaxed">{t.description}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-[#EAE5D9] font-mono-num text-[11px] text-[#585D54] truncate">
+            {t.formula}
+          </div>
+        </a>
+      ))}
+    </div>
+
+    <div id="calculator">
+      <DecisionTools compact={false} />
+    </div>
+  </section>
+</BaseLayout>

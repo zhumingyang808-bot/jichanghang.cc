@@ -1,0 +1,173 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+import { SITE_CONFIG } from '../../data/site';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('knowledge');
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post, allPosts: posts },
+  }));
+}
+
+const { post, allPosts } = Astro.props;
+const { Content, headings } = await render(post);
+
+const related = (post.data.relatedSlugs || [])
+  .map((s) => allPosts.find((p) => p.id === s))
+  .filter(Boolean);
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.publishedAt,
+  dateModified: post.data.updatedAt,
+  author: { '@type': 'Organization', name: SITE_CONFIG.name },
+  publisher: { '@id': `${SITE_CONFIG.url}/#organization` },
+};
+
+const schemas: Record<string, unknown>[] = [articleSchema];
+if (post.data.faqs && post.data.faqs.length > 0) {
+  schemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: post.data.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  });
+}
+---
+
+<BaseLayout
+  title={`${post.data.title} | 机场夯知识库`}
+  description={post.data.description}
+  canonicalPath={`/knowledge/${post.id}/`}
+  ogType="article"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '深度知识库', url: '/knowledge/' },
+    { name: post.data.title, url: `/knowledge/${post.id}/` },
+  ]}
+  schemas={schemas}
+>
+  <!-- 顶部精致阅读进度条 -->
+  <div class="fixed top-16 left-0 right-0 h-0.5 bg-[#D9D3C4] z-30 pointer-events-none">
+    <div id="reading-progress" class="h-full bg-[#B64B3E] w-0 transition-[width] duration-75"></div>
+  </div>
+
+  <section class="stage-midnight text-[#F3F0E8] py-10 sm:py-12 border-b border-[#B49A6A]/35 relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-4 relative z-10">
+      <div class="flex flex-wrap items-center gap-2.5 text-xs font-mono-num">
+        <span class="px-2.5 py-1 bg-[#B64B3E] text-[#F3F0E8] font-bold">{post.data.category}</span>
+        <span class="px-2.5 py-1 bg-[#081F19] border border-[#B49A6A]/45 text-[#D7BF91]">更新于 {post.data.updatedAt}</span>
+      </div>
+      <h1 class="font-serif-display text-3xl sm:text-4xl font-extrabold text-[#F3F0E8] max-w-4xl leading-tight">{post.data.title}</h1>
+      <div class="bg-[#081F19]/85 border-l-4 border-[#B49A6A] border-t border-r border-b border-[#B49A6A]/30 p-4 sm:p-5 max-w-4xl text-sm sm:text-base text-[#F3F0E8]/95">
+        <strong class="text-[#D7BF91]">核心结论（Answer-First）：</strong>{post.data.answerFirst}
+      </div>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <article id="article-body" class="lg:col-span-8 min-w-0 max-w-[780px]">
+      <div class="prose-editorial text-[17px] sm:text-[18px] leading-[1.88] overflow-x-auto">
+        <Content />
+      </div>
+
+      {post.data.faqs && post.data.faqs.length > 0 && (
+        <div class="mt-12 pt-8 border-t border-[#B49A6A]/45">
+          <h2 class="font-serif-display text-xl font-bold text-[#252923] mb-4">常见问题解答（FAQ）</h2>
+          <div class="space-y-4">
+            {post.data.faqs.map((f) => (
+              <div class="bg-[#FCFAF5] border border-[#D9D3C4] p-4">
+                <h3 class="text-base font-bold text-[#102D25]">{f.q}</h3>
+                <p class="text-sm text-[#585D54] mt-1.5 leading-relaxed">{f.a}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div class="mt-8 pt-6 border-t border-[#D9D3C4] text-xs font-mono-num text-[#585D54] flex flex-wrap justify-between gap-2">
+        <span>发布：{post.data.publishedAt} · 最近复核：{post.data.updatedAt}</span>
+        <span>来源：机场夯编辑部研究档案</span>
+      </div>
+    </article>
+
+    <aside class="lg:col-span-4 min-w-0 space-y-6">
+      {headings.length > 0 && (
+        <div class="bg-[#FCFAF5] border border-[#D9D3C4] p-5 lg:sticky lg:top-24">
+          <h2 class="text-xs font-mono-num font-bold text-[#B64B3E] uppercase tracking-wider mb-3">本文目录 / CONTENTS</h2>
+          <ul id="toc-list" class="space-y-1.5 text-sm">
+            {headings.filter((h) => h.depth <= 3).map((h) => (
+              <li class={h.depth === 3 ? 'pl-3 text-xs' : ''}>
+                <a href={`#${h.slug}`} data-toc-link={h.slug} class="toc-link block py-0.5 text-[#585D54] hover:text-[#102D25] transition-colors">{h.text}</a>
+              </li>
+            ))}
+          </ul>
+
+          {related.length > 0 && (
+            <div class="mt-6 pt-5 border-t border-[#D9D3C4]">
+              <h2 class="text-xs font-mono-num font-bold text-[#102D25] uppercase tracking-wider mb-3">延伸阅读 / RELATED</h2>
+              <ul class="space-y-2.5 text-sm">
+                {related.map((r) => r && (
+                  <li><a href={`/knowledge/${r.id}/`} class="text-[#252923] hover:text-[#B64B3E] font-medium">→ {r.data.title}</a></li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div class="mt-6 pt-5 border-t border-[#D9D3C4] space-y-2.5 text-sm">
+            <a href="/ranking/" class="block text-center py-2.5 bg-[#102D25] hover:bg-[#081F19] text-[#F3F0E8] font-semibold transition-colors">查看 30 家排行榜</a>
+            <a href="/tools/" class="block text-center py-2.5 bg-[#F3F0E8] border border-[#D9D3C4] text-[#252923] hover:border-[#102D25] font-medium transition-colors">打开选型计算器</a>
+            <button id="back-to-top-btn" type="button" class="w-full text-center py-2 text-xs font-mono-num text-[#585D54] hover:text-[#B64B3E] border border-[#E9E4D8] cursor-pointer">
+              ↑ 回到顶部
+            </button>
+          </div>
+        </div>
+      )}
+    </aside>
+  </section>
+
+  <script is:inline>
+    (function () {
+      const bar = document.getElementById('reading-progress');
+      const body = document.getElementById('article-body');
+      const tocLinks = Array.from(document.querySelectorAll('.toc-link'));
+      const headingEls = tocLinks
+        .map((a) => document.getElementById(a.getAttribute('data-toc-link')))
+        .filter(Boolean);
+
+      function update() {
+        if (bar && body) {
+          const rect = body.getBoundingClientRect();
+          const total = body.offsetHeight - window.innerHeight * 0.5;
+          const passed = -rect.top + window.innerHeight * 0.2;
+          const pct = Math.max(0, Math.min(100, (passed / Math.max(1, total)) * 100));
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+        let activeId = headingEls[0]?.id || '';
+        for (const el of headingEls) {
+          if (el.getBoundingClientRect().top <= 130) activeId = el.id;
+        }
+        tocLinks.forEach((a) => {
+          const isCurrent = a.getAttribute('data-toc-link') === activeId;
+          a.classList.toggle('font-bold', isCurrent);
+          a.classList.toggle('text-[#B64B3E]', isCurrent);
+        });
+      }
+
+      document.getElementById('back-to-top-btn')?.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      window.addEventListener('scroll', update, { passive: true });
+      update();
+    })();
+  </script>
+</BaseLayout>

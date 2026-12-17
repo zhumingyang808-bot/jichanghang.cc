@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="404 页面未找到 | 机场夯"
+  description="抱歉，你访问的页面不存在或已迁移。请返回首页、30 家排行榜或使用站内搜索。"
+  canonicalPath="/404/"
+  noindex={true}
+  pagefindIgnore={true}
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 py-20 text-center space-y-5">
+    <div class="font-serif-display text-6xl font-extrabold text-[#A83D35] emboss-number">404</div>
+    <h1 class="font-serif-display text-2xl sm:text-3xl font-bold text-[#24251F]">档案未找到：该页面不存在</h1>
+    <p class="text-sm sm:text-base text-[#5A5B53]">可能是链接拼写有误，或该内容已归档。你可以通过以下入口继续浏览：</p>
+    <div class="flex flex-wrap justify-center gap-3 pt-2">
+      <a href="/" class="px-5 py-2.5 bg-[#193F32] text-[#F2F0E8] font-semibold text-sm">返回首页</a>
+      <a href="/ranking/" class="px-5 py-2.5 bg-white border border-[#D8D2C5] text-[#24251F] hover:border-[#A83D35] font-semibold text-sm">30 家排行榜</a>
+      <a href="/search/" class="px-5 py-2.5 bg-white border border-[#D8D2C5] text-[#24251F] font-semibold text-sm">站内检索</a>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,235 @@
+---
+import { TOP_SIX_BRANDS } from '../data/brands';
+
+const dispatchCount = TOP_SIX_BRANDS.length;
+---
+
+<div class="relative rounded-2xl bg-[#0E1D34] border border-[#1E293B] p-4 sm:p-5 shadow-2xl overflow-hidden">
+  <!-- 顶部航空调度标识 -->
+  <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-[#1E293B] text-xs">
+    <div class="flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-[#22C55E]" aria-hidden="true"></span>
+      <span class="font-mono-num text-[#CBD5E1] font-semibold tracking-wider">GLOBAL ROUTE TOPOLOGY // 3D</span>
+    </div>
+    <span class="font-mono-num text-[#94A3B8]">节点覆盖示意 · 非实时测速</span>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+    <!-- 3D 全球网络地球 Canvas -->
+    <div class="sm:col-span-7 flex flex-col items-center justify-center relative">
+      <canvas
+        id="jch-network-globe"
+        width="320"
+        height="320"
+        aria-label="全球网络节点与航线 3D 拓扑示意图"
+        class="w-full max-w-[290px] h-auto aspect-square block"
+      ></canvas>
+      <div class="mt-2 flex flex-wrap justify-center gap-1.5 text-[11px] font-mono-num text-[#94A3B8]">
+        <span class="px-1.5 py-0.5 rounded bg-[#0B0E13] border border-[#1E293B]">HKG</span>
+        <span class="px-1.5 py-0.5 rounded bg-[#0B0E13] border border-[#1E293B]">TYO</span>
+        <span class="px-1.5 py-0.5 rounded bg-[#0B0E13] border border-[#1E293B]">SIN</span>
+        <span class="px-1.5 py-0.5 rounded bg-[#0B0E13] border border-[#1E293B]">TWN</span>
+        <span class="px-1.5 py-0.5 rounded bg-[#0B0E13] border border-[#1E293B]">LAX</span>
+        <span class="px-1.5 py-0.5 rounded bg-[#0B0E13] border border-[#1E293B]">FRA</span>
+      </div>
+    </div>
+
+    <!-- 右侧：真实品牌数据调度面板 -->
+    <div class="sm:col-span-5 space-y-2.5">
+      <div class="text-[11px] font-mono-num uppercase tracking-wider text-[#F97316]">
+        主推前 {dispatchCount} 名 · 套餐规格摘要
+      </div>
+      <div class="space-y-1.5">
+        {TOP_SIX_BRANDS.map((b) => (
+          <a
+            href={`/brands/${b.slug}/`}
+            class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-[#0B0E13]/80 border border-[#1E293B] hover:border-[#F97316] transition-colors group"
+          >
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="font-mono-num text-xs font-bold text-[#F97316]">0{b.rank}</span>
+              <span class="text-sm font-medium text-white truncate group-hover:text-[#F97316] transition-colors">{b.name}</span>
+            </div>
+            <div class="text-right shrink-0 font-mono-num text-xs">
+              <span class="text-[#22C55E] font-semibold">
+                {b.monthlyEntryPrice !== null ? `¥${b.monthlyEntryPrice}` : '—'}
+              </span>
+              <span class="text-[#94A3B8]">
+                {b.monthlyEntryTrafficGb ? `/${b.monthlyEntryTrafficGb}G` : '/月'}
+              </span>
+            </div>
+          </a>
+        ))}
+      </div>
+      <div class="pt-1 text-[11px] text-[#94A3B8] leading-snug">
+        以上为品牌官方入门月付标价汇总；点击条目进入独立品牌档案。
+      </div>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    const canvas = document.getElementById('jch-network-globe');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const size = 320;
+    canvas.width = size * dpr;
+    canvas.height = size * dpr;
+    ctx.scale(dpr, dpr);
+
+    const cx = size / 2;
+    const cy = size / 2;
+    const R = 118;
+
+    const hubs = [
+      { code: 'HKG', lat: 22.3, lon: 114.2, color: '#F97316' },
+      { code: 'TWN', lat: 25.0, lon: 121.5, color: '#22C55E' },
+      { code: 'TYO', lat: 35.7, lon: 139.7, color: '#22C55E' },
+      { code: 'SIN', lat: 1.3, lon: 103.8, color: '#F97316' },
+      { code: 'KUL', lat: 3.1, lon: 101.7, color: '#CBD5E1' },
+      { code: 'LAX', lat: 34.0, lon: -118.2, color: '#F97316' },
+      { code: 'FRA', lat: 50.1, lon: 8.6, color: '#CBD5E1' },
+      { code: 'LON', lat: 51.5, lon: -0.1, color: '#CBD5E1' },
+    ];
+
+    const routes = [
+      [0, 1], [0, 2], [0, 3], [0, 5], [3, 4], [3, 6], [2, 5], [6, 7]
+    ];
+
+    let angle = -1.85;
+    const tilt = 0.32;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function project(latDeg, lonDeg, rot) {
+      const lat = (latDeg * Math.PI) / 180;
+      const lon = (lonDeg * Math.PI) / 180 + rot;
+      const x0 = Math.cos(lat) * Math.sin(lon);
+      const y0 = Math.sin(lat);
+      const z0 = Math.cos(lat) * Math.cos(lon);
+
+      const y1 = y0 * Math.cos(tilt) - z0 * Math.sin(tilt);
+      const z1 = y0 * Math.sin(tilt) + z0 * Math.cos(tilt);
+
+      return {
+        x: cx + R * x0,
+        y: cy - R * y1,
+        z: z1,
+      };
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, size, size);
+
+      // 外圈光晕与基准环
+      const grad = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 1.15);
+      grad.addColorStop(0, 'rgba(30, 58, 138, 0.32)');
+      grad.addColorStop(0.75, 'rgba(14, 29, 52, 0.2)');
+      grad.addColorStop(1, 'rgba(11, 14, 19, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * 1.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 地球轮廓
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 经纬线网格
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+      ctx.lineWidth = 0.8;
+      for (let lat = -60; lat <= 60; lat += 30) {
+        ctx.beginPath();
+        let started = false;
+        for (let lon = -180; lon <= 180; lon += 10) {
+          const p = project(lat, lon, angle);
+          if (p.z >= 0) {
+            if (!started) {
+              ctx.moveTo(p.x, p.y);
+              started = true;
+            } else {
+              ctx.lineTo(p.x, p.y);
+            }
+          } else {
+            started = false;
+          }
+        }
+        ctx.stroke();
+      }
+
+      for (let lon = 0; lon < 360; lon += 30) {
+        ctx.beginPath();
+        let started = false;
+        for (let lat = -90; lat <= 90; lat += 10) {
+          const p = project(lat, lon, angle);
+          if (p.z >= 0) {
+            if (!started) {
+              ctx.moveTo(p.x, p.y);
+              started = true;
+            } else {
+              ctx.lineTo(p.x, p.y);
+            }
+          } else {
+            started = false;
+          }
+        }
+        ctx.stroke();
+      }
+
+      const projected = hubs.map((h) => ({ ...h, ...project(h.lat, h.lon, angle) }));
+
+      // 航线弧线
+      routes.forEach(([i, j]) => {
+        const a = projected[i];
+        const b = projected[j];
+        if (a.z < -0.15 && b.z < -0.15) return;
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2 - 18;
+        ctx.strokeStyle = 'rgba(249, 115, 22, 0.55)';
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.quadraticCurveTo(mx, my, b.x, b.y);
+        ctx.stroke();
+      });
+
+      // 节点标注
+      projected.forEach((p) => {
+        if (p.z < 0) return;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#0B0E13';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#E2E8F0';
+        ctx.font = '600 10px ui-monospace, monospace';
+        ctx.fillText(p.code, p.x + 6, p.y + 3);
+      });
+    }
+
+    draw();
+
+    if (!reducedMotion) {
+      let rafId;
+      function loop() {
+        angle += 0.004;
+        draw();
+        rafId = requestAnimationFrame(loop);
+      }
+      rafId = requestAnimationFrame(loop);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) cancelAnimationFrame(rafId);
+        else rafId = requestAnimationFrame(loop);
+      });
+    }
+  })();
+</script>

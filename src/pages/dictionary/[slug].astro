@@ -1,0 +1,142 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { DICTIONARY_TERMS, type DictionaryTerm } from '../../data/dictionary';
+import { SITE_CONFIG } from '../../data/site';
+
+export function getStaticPaths() {
+  return DICTIONARY_TERMS.map((item) => ({
+    params: { slug: item.slug },
+    props: { item },
+  }));
+}
+
+interface Props {
+  item: DictionaryTerm;
+}
+
+const { item } = Astro.props;
+const related = item.relatedTerms
+  .map((s) => DICTIONARY_TERMS.find((t) => t.slug === s))
+  .filter((t): t is DictionaryTerm => Boolean(t));
+
+const definedTermSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'DefinedTerm',
+  name: item.term,
+  termCode: item.enName,
+  description: item.summary,
+  url: `${SITE_CONFIG.url}/dictionary/${item.slug}/`,
+  inDefinedTermSet: `${SITE_CONFIG.url}/dictionary/`,
+};
+---
+
+<BaseLayout
+  title={`${item.term}（${item.enName}）是什么意思？原理解析 | 机场夯词典`}
+  description={item.summary}
+  canonicalPath={`/dictionary/${item.slug}/`}
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '网络研究词典', url: '/dictionary/' },
+    { name: item.term, url: `/dictionary/${item.slug}/` },
+  ]}
+  schemas={[definedTermSchema]}
+>
+  <section class="stage-midnight text-[#F3F0E8] py-10 border-b border-[#B49A6A]/35">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 space-y-3">
+      <div class="flex items-center gap-2.5 text-xs font-mono-num">
+        <span class="px-2 py-0.5 bg-[#B64B3E] text-[#F3F0E8] font-bold">{item.category}</span>
+        <span class="text-[#D7BF91]">{item.enName}</span>
+      </div>
+      <h1 class="font-serif-display text-3xl sm:text-4xl font-extrabold">{item.term}</h1>
+      <p class="text-sm sm:text-base text-[#A7B2A1] leading-relaxed">{item.summary}</p>
+    </div>
+  </section>
+
+  <article class="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+    <div class="bg-white border border-[#D9D3C4] p-6 sm:p-8 prose-editorial">
+      <h2>一、术语定义</h2>
+      {item.definition.split('\n\n').map((para) => (
+        <p>{para}</p>
+      ))}
+
+      <h2>二、底层工作机制</h2>
+      {item.mechanism.split('\n\n').map((para) => (
+        <p>{para}</p>
+      ))}
+
+      <h2>三、选购与实操建议</h2>
+      {item.practicalTip.split('\n\n').map((para) => (
+        <p>{para}</p>
+      ))}
+
+      {item.similarDiff && item.similarDiff.items.length > 0 && (
+        <>
+          <h2>四、{item.similarDiff.title}</h2>
+          <div class="not-prose my-4 space-y-3">
+            {item.similarDiff.items.map((diff) => (
+              <div class="border border-[#D9D3C4] bg-[#FCFAF5] p-4">
+                <div class="font-bold text-sm text-[#102D25] mb-1">{diff.target}</div>
+                <p class="text-sm text-[#252923] leading-relaxed m-0">{diff.difference}</p>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      {item.misconceptions && item.misconceptions.length > 0 && (
+        <>
+          <h2>{item.similarDiff ? '五' : '四'}、常见认知误区</h2>
+          <div class="not-prose my-4 space-y-3">
+            {item.misconceptions.map((m) => (
+              <div class="border border-[#D9D3C4] bg-white p-4 space-y-1.5">
+                <div class="text-xs font-mono-num font-bold text-[#B64B3E]">误区：{m.myth}</div>
+                <p class="text-sm text-[#252923] leading-relaxed m-0">
+                  <strong class="text-[#102D25]">事实：</strong>{m.reality}
+                </p>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      {item.judgementBasis && item.judgementBasis.length > 0 && (
+        <>
+          <h2>
+            {item.similarDiff && item.misconceptions
+              ? '六'
+              : item.similarDiff || item.misconceptions
+                ? '五'
+                : '四'}
+            、实测与判断依据
+          </h2>
+          <ul>
+            {item.judgementBasis.map((basis) => (
+              <li>{basis}</li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      {item.relatedArticle && (
+        <blockquote>
+          <strong>延伸深度专题：</strong>
+          <a href={item.relatedArticle.href}>{item.relatedArticle.title}</a>
+        </blockquote>
+      )}
+    </div>
+
+    {related.length > 0 && (
+      <div class="bg-[#FCFAF5] border border-[#D9D3C4] p-6">
+        <h2 class="font-serif-display text-lg font-bold text-[#252923] mb-3">关联词条</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          {related.map((r) => (
+            <a href={`/dictionary/${r.slug}/`} class="p-3 bg-white border border-[#D9D3C4] hover:border-[#102D25]">
+              <div class="font-bold text-[#102D25]">{r.term}</div>
+              <div class="font-mono-num text-[10px] text-[#585D54] mt-0.5">{r.enName}</div>
+            </a>
+          ))}
+        </div>
+      </div>
+    )}
+  </article>
+</BaseLayout>

@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { BRANDS, getUnitPricePerGb } from '../../data/brands';
+---
+
+<BaseLayout
+  title="30 家机场品牌档案库：套餐价格、优惠码与官网入口 | 机场夯"
+  description="机场夯完整收录 30 家机场品牌档案，提供每家品牌的套餐档位、月付/年付/不限时价格、优惠码与官方入口。"
+  canonicalPath="/brands/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '品牌档案库', url: '/brands/' },
+  ]}
+>
+  <section class="bg-[#F2F0E8] swiss-rule-grid py-10 border-b border-[#D8D2C5]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-3">
+      <span class="font-mono-num text-xs font-bold text-[#A83D35] uppercase tracking-widest">BRAND ARCHIVES // 30 ENTRIES</span>
+      <h1 class="font-serif-display text-3xl sm:text-4xl font-extrabold text-[#24251F]">机场夯 30 家品牌收藏档案库</h1>
+      <p class="text-base text-[#5A5B53] max-w-3xl">
+        全部 30 家品牌均建立独立档案页，前 6 名固定排序，第 7–30 名按统一数据库固化展示，点击任意品牌查看完整套餐与评测分析。
+      </p>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-10">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {BRANDS.map((b) => {
+        const unit = getUnitPricePerGb(b.monthlyEntryPrice, b.monthlyEntryTrafficGb);
+        return (
+          <article class={`ticket-card p-5 flex flex-col justify-between gap-4 ${b.isTopSix ? 'border-t-2 border-t-[#A83D35]' : ''}`}>
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class={`font-serif-display text-2xl font-extrabold leading-none ${b.isTopSix ? 'text-[#A83D35]' : 'text-[#5A5B53]'}`}>
+                  {b.rank < 10 ? `0${b.rank}` : b.rank}
+                </span>
+                {b.couponCode && (
+                  <button type="button" data-copy-coupon={b.couponCode} class="stamp-vermilion font-mono-num text-xs font-bold px-2 py-0.5 hover:bg-[#A83D35] hover:text-white transition-colors">
+                    券: {b.couponCode}
+                  </button>
+                )}
+              </div>
+              <h2 class="font-serif-display text-xl font-bold text-[#24251F] mt-3">
+                <a href={`/brands/${b.slug}/`} class="hover:text-[#193F32] transition-colors">{b.name}</a>
+              </h2>
+              <p class="text-sm text-[#5A5B53] mt-1.5 leading-relaxed">{b.tagline}</p>
+            </div>
+
+            <div class="pt-3 border-t border-dashed border-[#D8D2C5] flex items-center justify-between text-xs font-mono-num">
+              <span class="font-bold text-[#193F32]">
+                {b.monthlyEntryPrice !== null ? `¥${b.monthlyEntryPrice}/月` : `¥${b.oneTimePrice} 一次性`}
+                {unit ? ` · ¥${unit}/GB` : ''}
+              </span>
+              <div class="flex items-center gap-3">
+                <a href={b.affUrl} target="_blank" rel="noopener noreferrer sponsored" class="text-[#24251F] hover:text-[#A83D35] font-semibold">官网 ↗</a>
+                <a href={`/brands/${b.slug}/`} class="text-[#A83D35] font-semibold hover:underline">档案 →</a>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+</BaseLayout>

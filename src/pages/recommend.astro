@@ -1,0 +1,445 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BotanicalOrnament from '../components/BotanicalOrnament.astro';
+import { BRANDS, getUnitPricePerGb } from '../data/brands';
+import { SITE_CONFIG } from '../data/site';
+
+const bySlug = Object.fromEntries(BRANDS.map((b) => [b.slug, b]));
+
+const scenarios = [
+  {
+    title: '场景一：高频跨境办公、AI 工具（ChatGPT / Claude / Gemini）与多设备并行',
+    desc: '这类场景对瞬时峰值带宽要求不高，但极度依赖长连接稳定性、低丢包率与固定地区出口 IP（推荐日本、新加坡、台湾或美国），同时需要宽松的设备并发策略。',
+    picks: ['kuaili', 'weituyun', 'xingdaomeng', 'feimao'],
+  },
+  {
+    title: '场景二：¥15–¥20/月 高性价比月付入门与日常浏览',
+    desc: '适合首次验证本地电信、联通、移动宽带晚高峰兼容性的新用户，或每月流量消耗在 60GB–150GB 之间的日常学习与网页查阅需求。',
+    picks: ['zhuguangyun', 'guangsuyun', 'jilianyun', 'guangnianti', 'huanqiuti', 'shandianshu'],
+  },
+  {
+    title: '场景三：低频应急备用与不限时一次性流量储备',
+    desc: '每月实际跨境流量低于 15GB、不愿按月持续续费，或已有主力机场需要一条容灾备用线路的用户，优先考虑一次性不限时流量包。',
+    picks: ['kuaili', 'guangsuyun', 'u1s1', 'jilianyun', 'lingmao', 'dalaoyun'],
+  },
+];
+
+const compareRows = ['kuaili', 'jilianyun', 'guangnianti', 'dalaoyun', 'guangsuyun', 'muguang', 'zhuguangyun', 'weifeng']
+  .map((s) => bySlug[s])
+  .filter(Boolean);
+
+const recommendFaqs = [
+  {
+    q: '2026–2027 年新手第一次买机场，最稳妥的起步策略是什么？',
+    a: '第一步先明确自己常用的设备（Windows/Mac/iPhone/Android）与每月大概需要的流量；第二步从 ¥15–¥22 档位的月付入门套餐起步（如逐光云 ¥15/150GB、光速云 ¥17/110GB、极连云 ¥18/100GB、快狸小狸 ¥22/150GB 8折 ¥17.6），在晚上 20:00–23:00 连续实测几天本地宽带兼容性后再决定是否续费或升级长周期。',
+  },
+  {
+    q: '机场和传统商业 VPN 有什么本质区别？',
+    a: '传统 VPN 通常基于 OpenVPN、IKEv2 或 WireGuard 协议，直接将整机流量加密送往海外服务器，在复杂跨境路由环境下容易遇到端口阻断或晚高峰拥塞；机场则依托 Shadowsocks、Trojan、VLESS、Hysteria2 等现代代理协议，结合国内多线 BGP 入口中转或 IEPL/IPLC 跨境专线，同时配合客户端规则分流实现“国内直连、海外走节点”。',
+  },
+  {
+    q: '年付套餐折合每月才几块钱，为什么不建议一上来就买年付？',
+    a: '年付需要一次性预付整年费用，且不同城市的家庭宽带（电信、联通、移动）与同一家机场的路由契合度差异很大。先花十几元买一个月付套餐，相当于用极低试错成本完成本地晚高峰验证，确认稳定且流量够用后再考虑季付或年付。',
+  },
+  {
+    q: '每月 100GB 流量够用吗？看 4K 视频会消耗多少？',
+    a: '如果主要用于查阅资料、使用文本类 AI 工具和收发邮件，每月 20GB–50GB 绰绰有余；如果每天看 1 小时 1080P 视频，每月约需 60GB–100GB；如果经常观看 4K HDR 高码率视频（每小时约 5GB–7GB），建议选择 150GB–300GB 以上月付套餐。',
+  },
+  {
+    q: '节点倍率 1x、1.5x 和 2x 对实际价格有什么影响？',
+    a: '节点倍率决定流量扣费比例。使用 2x 倍率节点消耗 1GB 真实数据时，后台会扣除 2GB 套餐余额，相当于实际可用流量减半、每 GB 成本翻倍。因此对比价格时务必确认常用节点是否为 1x 倍率。',
+  },
+  {
+    q: '同一个机场账号可以在手机和电脑上同时使用吗？',
+    a: '取决于服务商的设备并发限制。部分品牌明确标注“不限制同时使用客户端数量”（如快狸），也有品牌会限制同时在线 IP 数或设备数。购买前应在官网套餐说明中核对设备限制与家庭共享规则。',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: recommendFaqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout
+  title="2026–2027 机场推荐完整指南：选购标准、价格核算、线路与品牌对比 | 机场夯"
+  description="机场夯 2026–2027 机场推荐核心指南：系统讲解机场工作原理、月付/年付/不限时区别、每 GB 成本核算、IPLC/IEPL/BGP 线路差异、客户端匹配与 30 家品牌选型。"
+  canonicalPath="/recommend/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '机场推荐完整指南', url: '/recommend/' },
+  ]}
+  schemas={[faqSchema]}
+>
+  <section class="relative bg-[#F2F0E8] swiss-rule-grid py-10 border-b border-[#D8D2C5] overflow-hidden">
+    <BotanicalOrnament variant="leaf" class="w-32 h-32 absolute -bottom-4 right-8 opacity-30 hidden md:block" />
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-4 relative z-10">
+      <div class="flex flex-wrap items-center gap-2.5 text-xs font-mono-num">
+        <span class="stamp-vermilion font-bold px-2.5 py-1">PILLAR MONOGRAPH // 01</span>
+        <span class="px-2.5 py-1 bg-white border border-[#D8D2C5] text-[#5A5B53]">更新于 {SITE_CONFIG.updatedAt}</span>
+      </div>
+      <h1 class="font-serif-display text-3xl sm:text-4xl font-extrabold text-[#24251F] max-w-4xl">
+        2026–2027 机场推荐完整指南：从原理、成本到场景的系统选购手册
+      </h1>
+      <p class="text-base text-[#5A5B53] max-w-4xl leading-relaxed bg-white/80 border-l-4 border-[#193F32] pl-4 py-2">
+        <strong class="text-[#24251F]">核心结论（Answer-First）：</strong>挑选机场没有放之四海而皆准的单一答案，但有一套可复用的决策公式：先用 <strong>月付入门档（¥15–¥25/月）</strong> 验证本地宽带晚高峰连通性，再结合 <strong>每 GB 实际单价（实付金额 ÷ 有效流量）</strong> 与 <strong>客户端格式兼容性</strong> 锁定长期主力；低频备用则优先考虑一次性不限时流量包。
+      </p>
+      <div class="flex flex-wrap gap-3 pt-1 text-xs font-semibold">
+        <a href="/ranking/" class="px-4 py-2 bg-[#193F32] text-[#F2F0E8] hover:bg-[#A83D35] transition-colors">查看 30 家固定排行榜 →</a>
+        <a href="/airport-prices/" class="px-4 py-2 bg-white border border-[#D8D2C5] text-[#24251F] hover:border-[#193F32] transition-colors">全量套餐价格数据库 →</a>
+        <a href="/tools/" class="px-4 py-2 bg-white border border-[#D8D2C5] text-[#24251F] hover:border-[#244B36] transition-colors">打开每 GB 计算器 →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <!-- 主正文区 -->
+    <div class="lg:col-span-8 min-w-0 space-y-8">
+      <article class="ticket-card p-6 sm:p-10 prose-editorial max-w-none">
+        <h2 id="what-is-airport">一、什么是机场？它如何完成跨境网络加速？</h2>
+        <p>
+          在中文网络技术语境中，“机场”并不是实体航空设施，而是对基于 Shadowsocks、Trojan、VMess、VLESS、Hysteria2 等现代代理协议提供节点订阅服务的俗称（早期因界面常采用纸飞机图标而得名）。与传统单一服务器 VPN 不同，成熟的机场服务由“客户端软件 + 本地规则分流 + 境内或近岸接入入口 + 跨境传输通道 + 多地区境外落地出口”五个环节共同组成。
+        </p>
+        <p>
+          当你使用 <a href="/clients/clash-verge-rev/">Clash Verge Rev</a> 或 <a href="/clients/shadowrocket/">Shadowrocket</a> 导入服务商提供的订阅链接后，客户端会自动拉取一份包含数十个地区节点与分流规则的配置文件。日常访问国内网站或本地应用时，流量通过本地宽带直接连通（<code>DIRECT</code>），既不消耗套餐额度也不会拖慢网速；只有当浏览器或应用请求海外域名时，流量才会被加密封装并送往你所选定的香港、日本、新加坡、台湾或美国落地节点。
+        </p>
+
+        <h2 id="selection-factors">二、选择机场必须核查的六个客观因素</h2>
+        <p>
+          许多新手在挑选服务时容易被单一宣传词吸引，忽略了长期使用中最容易出现落差的环节。下表总结了下单前最值得核查的六个维度：
+        </p>
+        <ol>
+          <li><strong>真实计费周期与门槛总价</strong>：分清月付入门价、年付一次性预付总额与一次性不限时总价，避免被“折合月均”误导实际首付金额。</li>
+          <li><strong>月度流量额度与倍率政策</strong>：核对套餐包含多少 GB 流量，以及主力专线节点是 <code>1x</code> 倍率还是 <code>1.5x–2x</code> 高倍率扣费。</li>
+          <li><strong>跨境传输架构</strong>：了解服务商采用普通直连、BGP 多线中转还是 IEPL/IPLC 跨境专线，这直接决定了晚 20:00–23:00 国际出口拥塞时的丢包表现。</li>
+          <li><strong>核心地区节点冗余</strong>：日常使用 90% 集中在香港、台湾、日本、新加坡、美国五大区域，确认目标地区拥有多个独立编号节点以备切换。</li>
+          <li><strong>设备并发与客户端兼容性</strong>：核对允许同时在线的设备数量，以及后台是否直接输出适合你设备的 Clash YAML、Base64 或 sing-box JSON 订阅。</li>
+          <li><strong>售后工单与备用域名机制</strong>：确认官网是否有工单支持与备用访问域名，并在首单控制预付金额以降低试错风险。</li>
+        </ol>
+
+        <h2 id="billing-cycles">三、月付、年付和一次性不限时套餐的核心区别</h2>
+        <p>
+          机场行业的计费模式主要分为周期订阅（月付/季付/半年付/年付）与一次性流量买断（不限时套餐）两大类。机场夯在 <a href="/airport-prices/">全量套餐数据库</a> 中将其严格分列如下：
+        </p>
+        <div class="overflow-x-auto">
+          <table>
+            <thead>
+              <tr>
+                <th>计费类型</th>
+                <th>流量重置机制</th>
+                <th>单 GB 成本区间（本库实算）</th>
+                <th>资金与试错风险</th>
+                <th>最适合的人群</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>月付套餐</strong></td>
+                <td>每 30 天或每月固定日重置</td>
+                <td>¥0.100 – ¥0.227 / GB</td>
+                <td>极低（仅承担单月费用）</td>
+                <td>所有新用户首单验证、月消耗 50GB+ 的常规用户</td>
+              </tr>
+              <tr>
+                <td><strong>年付套餐</strong></td>
+                <td>一次性付全年，按月刷新配额</td>
+                <td>按 12 月摊销可达 ¥0.148 / GB 左右</td>
+                <td>中高（需预付整年费用）</td>
+                <td>已通过月付验证稳定、且全年用量稳定的轻量长期用户</td>
+              </tr>
+              <tr>
+                <td><strong>一次性不限时</strong></td>
+                <td>买断固定总量，不按月清零</td>
+                <td>¥0.583 – ¥1.000 / GB</td>
+                <td>中（受总流量与账户政策约束）</td>
+                <td>月消耗 &lt; 15GB 的轻度用户、出差应急与主力之外的容灾备用</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          以数据库中的真实方案为例：<a href="/brands/muguang/">暮光加速</a>的基础月付为 ¥20/月（120GB/月），连续 12 个月为 ¥240；而其“年付轻量套餐”为 ¥109/年（每30天70GB，IPLC 线路，折合 ¥9.08/月）。又如<a href="/brands/kuaili/">快狸</a>小狸月付 ¥22/月（150GB，8折码 <code>kl888</code> 后 ¥17.60/月），森狸年付 ¥120/年（每30天66GB，折后 ¥96/年）。如果每月实际需要 150GB 流量，选择 ¥15–¥22 档位的 150GB 月付（如 <a href="/brands/zhuguangyun/">逐光云</a> ¥15/150GB 或 <a href="/brands/kuaili/">快狸小狸</a>）比勉强买小流量年付更实用。
+        </p>
+
+        <h2 id="traffic-needs">四、流量额度估算与不同人群的真实用量</h2>
+        <p>
+          购买套餐前最常出现两个极端：要么为了省钱买 50GB 小包导致月底频繁断流，要么花高价买 1TB 旗舰包却每月用不到 10%。你可以参考以下常见任务的网络流量消耗基线进行估算：
+        </p>
+        <ul>
+          <li><strong>网页搜索、邮件收发与云文档协作</strong>：每小时仅约 20MB–80MB。纯办公用户每月通常消耗 <strong>10GB–30GB</strong>。</li>
+          <li><strong>AI 工具高频使用（ChatGPT / Claude / Gemini）</strong>：纯文本对话消耗极低，即使每天深度对话数十轮、配合少量代码文件与图片上传，每月通常在 <strong>5GB–20GB</strong> 左右。</li>
+          <li><strong>1080P 高清视频与在线课程</strong>：每小时大约消耗 <strong>1.5GB–3GB</strong>。每天观看 1 小时，每月需准备 <strong>60GB–100GB</strong>。</li>
+          <li><strong>4K HDR 高码率串流与多设备家庭共享</strong>：每小时可达 <strong>5GB–7GB</strong>。若家中电视、电脑、手机多端并发观影，建议直接选择 <strong>200GB–300GB 以上</strong>（如 <a href="/brands/weifeng/">微风</a> 200GB 或 <a href="/brands/kuaili/">快狸灵狸标准版</a> 300GB）。</li>
+        </ul>
+
+        <h2 id="per-gb-cost">五、每 GB 成本计算方法与算例演示</h2>
+        <p>
+          单纯比较“月费谁更低”很容易落入容量陷阱。标准核算公式为：
+        </p>
+        <blockquote>
+          <strong>实际有效流量 = 标称流量 ÷ 常用节点平均倍率</strong><br />
+          <strong>每 GB 实际单价 = 实付金额 ÷ 实际有效流量</strong>
+        </blockquote>
+        <p>
+          <strong>算例对比 1（同月费不同容量）：</strong><br />
+          <a href="/brands/zhuguangyun/">逐光云</a> 入门月付为 ¥15/月包含 150GB（1x 口径下单价 = <code>15 ÷ 150 = ¥0.100/GB</code>）；而部分市场上的 15 元 50GB 轻量档位单价则为 <code>15 ÷ 50 = ¥0.300/GB</code>，单位成本相差三倍。
+        </p>
+        <p>
+          <strong>算例对比 2（优惠码与倍率叠加影响）：</strong><br />
+          <a href="/brands/kuaili/">快狸小狸基础版</a> 原价 ¥22/月含 150GB，原价单 GB 为 <code>¥0.147/GB</code>；使用 8 折优惠码 <code>kl888</code> 后折后参考价为 ¥17.60/月，单 GB 成本降至 <code>17.6 ÷ 150 = ¥0.117/GB</code>。相反，如果某家服务商虽标称 ¥20/150GB，但主力高速节点设为 <code>2x</code> 倍率，则有效流量缩水为 75GB，实际单价反升至 <code>20 ÷ 75 = ¥0.267/GB</code>。你可以通过 <a href="/tools/#calculator">机场夯单 GB 计算器</a> 随时代入任意倍率与折扣进行试算。
+        </p>
+
+        <h2 id="line-architecture">六、IPLC、IEPL、BGP、中转与直连概念解析</h2>
+        <p>
+          理解线路架构的本质，能帮你判断一家机场在晚高峰（20:00–23:00）为何表现不同：
+        </p>
+        <div class="overflow-x-auto">
+          <table>
+            <thead>
+              <tr>
+                <th>线路类型</th>
+                <th>跨境传输机制</th>
+                <th>晚高峰抗压特征</th>
+                <th>深入阅读</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>公网直连</strong></td>
+                <td>用户设备直接连接境外落地服务器</td>
+                <td>依赖民用国际出口，晚间易受拥塞与跨网绕路影响</td>
+                <td><a href="/knowledge/bgp-transit-vs-direct/">直连与中转区别</a></td>
+              </tr>
+              <tr>
+                <td><strong>BGP 多线中转</strong></td>
+                <td>境内多线机房接入电信/联通/移动三网并经商业隧道转发</td>
+                <td>大幅消除跨网绕路，三网接入均衡</td>
+                <td><a href="/knowledge/bgp-transit-vs-direct/">BGP 线路解析</a></td>
+              </tr>
+              <tr>
+                <td><strong>IEPL 国际以太网专线</strong></td>
+                <td>基于 MPLS/OTN 二层以太网点对点通道，弹性大带宽</td>
+                <td>绕开民用公网出口拥塞，晚高峰丢包率极低</td>
+                <td><a href="/knowledge/iplc-vs-iepl/">IPLC 与 IEPL 区别</a></td>
+              </tr>
+              <tr>
+                <td><strong>IPLC 国际私有租用线</strong></td>
+                <td>基于 SDH/OTN 物理时分复用点对点专线</td>
+                <td>硬件级低抖动，适合高要求业务与不限时储备</td>
+                <td><a href="/knowledge/iplc-vs-iepl/">IPLC 与 IEPL 区别</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="region-selection">七、节点地区与协议选择指南</h2>
+        <p>
+          节点列表里的国家名称代表最终向目标网站发起请求的“落地出口 IP”所在地：
+        </p>
+        <ul>
+          <li><strong>香港（HKG）与台湾（TWN）</strong>：距离大陆物理光缆最近，基础延迟最低，适合网页搜索、即时通讯、GitHub 拉取与常规办公。注意部分 AI 服务对香港原生 IP 有限制，使用 AI 时若未经过后台分流建议切换至日/新/美。</li>
+          <li><strong>日本（TYO）与新加坡（SIN）</strong>：亚太核心国际交换枢纽，国际带宽充足，对 ChatGPT、Claude、Gemini 以及主流流媒体区域库兼容性整体较好。</li>
+          <li><strong>美国（LAX / SJC）</strong>：AI 服务原生支持度最高，也是跨境电商与海外社媒运营常用地区。如需固定住宅 IP 环境（非机房广播段），可关注 <a href="/brands/kuaili/">快狸美国静态家宽</a> 等专门定制方案。</li>
+          <li><strong>传输协议匹配</strong>：现代节点广泛采用 VLESS（例如 <a href="/brands/kuaili/">快狸</a>、<a href="/brands/weituyun/">唯兔云</a>）、Trojan 或 Hysteria2。请确保客户端内核支持现代协议，已停止维护的老旧客户端（如旧版 Clash for Windows）可能无法正确导入 VLESS 节点。</li>
+        </ul>
+
+        <h2 id="client-matching">八、不同操作系统客户端的适用情况</h2>
+        <p>
+          选对客户端能减少一半的“连不上”或“规则失效”烦恼。机场夯已为 9 款主流工具建立独立官方核查档案：
+        </p>
+        <div class="overflow-x-auto">
+          <table>
+            <thead>
+              <tr>
+                <th>操作系统</th>
+                <th>首选推荐客户端</th>
+                <th>备选 / 极客向</th>
+                <th>核心注意事项</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Windows / Linux</strong></td>
+                <td><a href="/clients/clash-verge-rev/">Clash Verge Rev</a></td>
+                <td><a href="/clients/v2rayn/">v2rayN</a>、<a href="/clients/karing/">Karing</a></td>
+                <td>浏览器用系统代理即可；命令行或游戏需安装服务模式后开 TUN</td>
+              </tr>
+              <tr>
+                <td><strong>macOS</strong></td>
+                <td><a href="/clients/clash-verge-rev/">Clash Verge Rev</a></td>
+                <td><a href="/clients/stash/">Stash</a>、<a href="/clients/sing-box/">sing-box</a></td>
+                <td>开启增强模式需在系统设置中授予网络扩展权限</td>
+              </tr>
+              <tr>
+                <td><strong>iPhone / iPad (iOS)</strong></td>
+                <td><a href="/clients/shadowrocket/">Shadowrocket（小火箭）</a></td>
+                <td><a href="/clients/stash/">Stash</a>、<a href="/clients/karing/">Karing</a></td>
+                <td>需使用自备非国区 Apple ID 购买正版，切勿登录不明共享 iCloud</td>
+              </tr>
+              <tr>
+                <td><strong>Android</strong></td>
+                <td><a href="/clients/v2rayng/">v2rayNG</a></td>
+                <td><a href="/clients/hiddify/">Hiddify</a>、<a href="/clients/karing/">Karing</a></td>
+                <td>请在系统电池设置中允许后台无限制运行，防止锁屏断连</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="budget-tiers">九、不同预算下的选购思路</h2>
+        <ul>
+          <li><strong>每月 ¥15–¥22 轻量与主力入门预算</strong>：重点关注 <a href="/cheap-airports/">便宜机场推荐</a>。例如 <a href="/brands/zhuguangyun/">逐光云</a>（¥15/150GB）、<a href="/brands/guangsuyun/">光速云</a>（¥17/110GB）、<a href="/brands/jilianyun/">极连云</a>（¥18/100GB）、<a href="/brands/guangnianti/">光年梯</a>（¥18/110GB）、<a href="/brands/huanqiuti/">环球梯</a>（¥19/120GB）、<a href="/brands/dalaoyun/">大佬云</a>（¥19.9/月）、<a href="/brands/muguang/">暮光加速</a>（¥20/120GB）、<a href="/brands/kuaili/">快狸小狸</a>（¥22/150GB，8折 ¥17.6）。</li>
+          <li><strong>每月 ¥22–¥35 主力均衡预算</strong>：适合多设备办公、流媒体与 AI 综合需求，可重点查看 <a href="/brands/kuaili/">快狸小狸/灵狸</a>（8折后 ¥17.6/150GB、¥28/300GB）、<a href="/brands/weifeng/">微风</a>（¥25/200GB）、<a href="/brands/feimao/">飞猫</a>（¥25/150GB IEPL）、<a href="/brands/xingdaomeng/">星岛梦</a>（¥25/150GB，新人9折）。</li>
+          <li><strong>百元级年度或一次性备用预算</strong>：若确认低频长期需求，可对比 <a href="/brands/guangnianti/">光年梯年付</a>（¥89/年）、<a href="/brands/kuaili/">快狸森狸年付</a>（¥120/年，8折后 ¥96）、<a href="/brands/kuaili/">快狸狸王 100G</a>（¥99 一次性）、<a href="/brands/lingmao/">灵猫 100G</a>（¥100 一次性）、<a href="/brands/guangsuyun/">光速云 247G</a>（¥147 一次性）与 <a href="/brands/u1s1/">U1S1 288G</a>（¥168 一次性）。</li>
+        </ul>
+
+        <h2 id="beginner-pitfalls">十、新手最容易遇到的五个问题与避坑办法</h2>
+        <ol>
+          <li><strong>导入订阅提示解析失败</strong>：把 Base64 通用链接贴进了仅支持 Clash YAML 的客户端。回控制台切换复制对应格式的订阅链接即可。</li>
+          <li><strong>节点列表全部红色超时</strong>：先检查电脑或手机系统时间是否设为自动同步（误差超过 60 秒会导致 TLS 握手失败），再对照手机 5G 热点排除路由器 DNS 劫持。详见 <a href="/knowledge/subscription-import-troubleshooting/">订阅与节点故障排查手册</a>。</li>
+          <li><strong>开了代理后国内软件变慢且流量暴涨</strong>：客户端误设为“全局模式（Global）”。请切回 <strong>规则模式（Rule）</strong>，让国内流量直连。</li>
+          <li><strong>在公开群聊截图求助时泄露完整订阅 URL</strong>：订阅地址中的 Token 等同于账号密码，泄露后他人可直接盗用流量，一旦怀疑泄露请立即在后台重置订阅密钥。</li>
+          <li><strong>只看白天测速截图就一次性买两年</strong>：白天出口空闲不代表晚高峰流畅，首单务必月付验证。</li>
+        </ol>
+
+        <h2 id="brand-comparison">十一、核心品牌横向对比（基于统一数据库）</h2>
+        <p>
+          下表直接调用机场夯统一品牌数据库，展示部分代表品牌的入门周期、流量、单 GB 成本与优惠码差异（完整 30 家对比请使用 <a href="/tools/#compare">三品牌横向对比器</a>）：
+        </p>
+        <div class="overflow-x-auto">
+          <table>
+            <thead>
+              <tr>
+                <th>品牌（顺位）</th>
+                <th>月付入门</th>
+                <th>月度流量</th>
+                <th>单 GB 估算</th>
+                <th>年付 / 一次性方案</th>
+                <th>优惠码</th>
+              </tr>
+            </thead>
+            <tbody>
+              {compareRows.map((b) => {
+                const u = getUnitPricePerGb(b.monthlyEntryPrice, b.monthlyEntryTrafficGb);
+                const alt = b.annualPrice ? `年付 ¥${b.annualPrice}` : b.oneTimePrice ? `一次性 ¥${b.oneTimePrice}` : '—';
+                return (
+                  <tr>
+                    <td><a href={`/brands/${b.slug}/`}>#{b.rank} {b.name}</a></td>
+                    <td class="font-mono-num">{b.monthlyEntryPrice !== null ? `¥${b.monthlyEntryPrice}` : '—'}</td>
+                    <td class="font-mono-num">{b.monthlyEntryTrafficGb ? `${b.monthlyEntryTrafficGb} GB` : '见官网'}</td>
+                    <td class="font-mono-num">{u ? `¥${u}` : '—'}</td>
+                    <td class="font-mono-num">{alt}</td>
+                    <td class="font-mono-num">{b.couponCode || '暂无'}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="pre-purchase-checklist">十二、购买前 8 项必核对检查清单</h2>
+        <p>
+          下单付款前，建议快速过一遍以下八项检查（亦可在 <a href="/tools/#checklist">交互检查清单</a> 中逐项勾选）：
+        </p>
+        <ul>
+          <li>首单是否优先选择了月付入门方案，而非直接大额预付长周期？</li>
+          <li>是否已区分计费周期（月付 / 年付）与流量重置周期（每 30 天 / 每月固定日 / 不限时）？</li>
+          <li>是否已将实际应付金额除以有效流量（计入节点倍率）算出真实每 GB 单价？</li>
+          <li>是否在官网结算页测试了对应优惠码并确认实际扣减？</li>
+          <li>是否已确认同时在线设备数限制与自己的多终端数量匹配？</li>
+          <li>是否已核对主力设备（Windows / macOS / iOS / Android）对应的客户端订阅格式？</li>
+          <li>是否已了解高倍率节点与常规 1x 节点的分布，避免 4K 视频误连高倍率节点？</li>
+          <li>是否使用独立邮箱与独立密码注册，并妥善保管订阅链接不外传？</li>
+        </ul>
+      </article>
+
+      <!-- 三大核心场景直达卡片 -->
+      <div class="space-y-6">
+        {scenarios.map((sc) => (
+          <div class="ticket-card p-6">
+            <h2 class="font-serif-display text-xl font-bold text-[#24251F] mb-2">{sc.title}</h2>
+            <p class="text-sm text-[#5A5B53] mb-5">{sc.desc}</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {sc.picks.map((slug) => {
+                const b = bySlug[slug];
+                if (!b) return null;
+                const u = getUnitPricePerGb(b.monthlyEntryPrice, b.monthlyEntryTrafficGb);
+                return (
+                  <div class="bg-[#F2F0E8] border border-[#D8D2C5] p-4 flex flex-col justify-between gap-3">
+                    <div>
+                      <div class="flex items-center justify-between">
+                        <span class="font-mono-num text-xs font-bold text-[#A83D35]">#{b.rank}</span>
+                        {b.couponCode && <span class="font-mono-num text-xs text-[#193F32] font-semibold">券: {b.couponCode}</span>}
+                      </div>
+                      <h3 class="text-base font-bold text-[#24251F] mt-1">
+                        <a href={`/brands/${b.slug}/`} class="hover:text-[#193F32]">{b.name}</a>
+                      </h3>
+                      <p class="text-xs text-[#5A5B53] mt-1">{b.tagline}</p>
+                      <p class="text-xs font-mono-num text-[#193F32] font-semibold mt-2">
+                        {b.monthlyEntryPrice !== null ? `¥${b.monthlyEntryPrice}/月` : `¥${b.oneTimePrice} 一次性`}
+                        {u ? ` · ¥${u}/GB` : ''}
+                      </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-[#D8D2C5] text-xs font-semibold">
+                      <a href={`/brands/${b.slug}/`} class="text-[#193F32] hover:text-[#A83D35]">查看档案 →</a>
+                      <a href={b.affUrl} target="_blank" rel="noopener noreferrer sponsored" class="text-[#A83D35]">官网 ↗</a>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <!-- 详细 FAQ -->
+      <div class="ticket-card p-6 sm:p-8">
+        <h2 class="font-serif-display text-2xl font-bold text-[#24251F] mb-5 pb-3 border-b border-[#D8D2C5]">十三、机场推荐常见问题（FAQ）</h2>
+        <div class="space-y-5">
+          {recommendFaqs.map((f) => (
+            <div class="border-b border-[#E7E2D5] last:border-b-0 pb-4 last:pb-0">
+              <h3 class="text-base font-bold text-[#193F32]">{f.q}</h3>
+              <p class="text-sm text-[#5A5B53] mt-1.5 leading-relaxed">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- 右侧编辑目录与相关专题入口 -->
+    <aside class="lg:col-span-4 min-w-0 space-y-6">
+      <div class="ticket-card p-5 lg:sticky lg:top-24 space-y-5">
+        <div>
+          <h2 class="text-xs font-mono-num font-bold text-[#A83D35] uppercase tracking-wider mb-3">指南目录 / CONTENTS</h2>
+          <ul class="space-y-1 text-xs sm:text-sm">
+            <li><a href="#what-is-airport" class="inline-flex items-center min-h-[28px] py-1 text-[#5A5B53] hover:text-[#193F32]">一、什么是机场及其工作方式</a></li>
+            <li><a href="#selection-factors" class="inline-flex items-center min-h-[28px] py-1 text-[#5A5B53] hover:text-[#193F32]">二、选型必核查六个因素</a></li>
+            <li><a href="#billing-cycles" class="inline-flex items-center min-h-[28px] py-1 text-[#5A5B53] hover:text-[#193F32]">三、月付、年付与一次性区别</a></li>
+            <li><a href="#traffic-needs" class="inline-flex items-center min-h-[28px] py-1 text-[#5A5B53] hover:text-[#193F32]">四、流量额度与真实需求估算</a></li>
+            <li><a href="#per-gb-cost" class="inline-flex items-center min-h-[28px] py-1 text-[#5A5B53] hover:text-[#193F32]">五、每 GB 成本计算与算例</a></li>
+            <li><a href="#line-architecture" class="inline-flex items-center min-h-[28px] py-1 text-[#5A5B53] hover:text-[#193F32]">六、IPLC / IEPL / BGP / 中转</a></li>
+            <li><a href="#region-selection" class="inline-flex items-center min-h-[28px] py-1 text-[#5A5B53] hover:text-[#193F32]">七、节点地区与协议选择</a></li>
+            <li><a href="#client-matching" class="inline-flex items-center min-h-[28px] py-1 text-[#5A5B53] hover:text-[#193F32]">八、各平台客户端适配</a></li>
+            <li><a href="#budget-tiers" class="inline-flex items-center min-h-[28px] py-1 text-[#5A5B53] hover:text-[#193F32]">九、不同预算选购思路</a></li>
+            <li><a href="#beginner-pitfalls" class="inline-flex items-center min-h-[28px] py-1 text-[#5A5B53] hover:text-[#193F32]">十、新手常见五大误区</a></li>
+            <li><a href="#brand-comparison" class="inline-flex items-center min-h-[28px] py-1 text-[#5A5B53] hover:text-[#193F32]">十一、核心品牌横向对比</a></li>
+            <li><a href="#pre-purchase-checklist" class="inline-flex items-center min-h-[28px] py-1 text-[#5A5B53] hover:text-[#193F32]">十二、购前 8 项检查清单</a></li>
+          </ul>
+        </div>
+
+        <div class="pt-4 border-t border-[#D8D2C5] space-y-2 text-sm">
+          <div class="text-xs font-mono-num font-bold text-[#193F32] uppercase">核心专题联动</div>
+          <a href="/ranking/" class="block py-2 text-center bg-[#193F32] text-[#F2F0E8] font-semibold hover:bg-[#A83D35] transition-colors">30 家完整排行榜</a>
+          <a href="/airport-prices/" class="block py-2 text-center bg-[#F2F0E8] border border-[#D8D2C5] text-[#24251F] hover:border-[#193F32] font-medium">全量套餐价格库</a>
+          <a href="/value-airports/" class="block py-2 text-center bg-[#F2F0E8] border border-[#D8D2C5] text-[#24251F] hover:border-[#193F32] font-medium">高性价比单 GB 榜</a>
+          <a href="/cheap-airports/" class="block py-2 text-center bg-[#F2F0E8] border border-[#D8D2C5] text-[#24251F] hover:border-[#193F32] font-medium">¥20 以内便宜机场</a>
+        </div>
+      </div>
+    </aside>
+  </section>
+</BaseLayout>

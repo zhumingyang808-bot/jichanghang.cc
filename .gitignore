@@ -1,0 +1,13 @@
+node_modules/
+dist/
+dist-prod/
+.astro/
+.cache/
+reports/
+scratch/
+*.zip
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db

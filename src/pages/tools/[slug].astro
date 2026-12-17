@@ -1,0 +1,336 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { TOOLS_LIST, type ToolSpec } from '../../data/tools';
+import { BRANDS } from '../../data/brands';
+
+export function getStaticPaths() {
+  return TOOLS_LIST.map((tool) => ({
+    params: { slug: tool.slug },
+    props: { tool },
+  }));
+}
+
+interface Props {
+  tool: ToolSpec;
+}
+
+const { tool } = Astro.props;
+const brandPayload = BRANDS.map((b) => ({
+  slug: b.slug,
+  name: b.name,
+  rank: b.rank,
+  monthlyPrice: b.monthlyEntryPrice,
+  monthlyGb: b.monthlyEntryTrafficGb,
+  annualPrice: b.annualPrice,
+  annualGb: b.annualTrafficGb,
+  oneTimePrice: b.oneTimePrice,
+  oneTimeGb: b.oneTimeTrafficGb,
+  coupon: b.couponCode,
+  lineTypes: b.lineTypes.join(' / '),
+  affUrl: b.affUrl,
+}));
+---
+
+<BaseLayout
+  title={`${tool.title}｜机场夯实用决策工具 (${tool.code}/12)`}
+  description={tool.description}
+  canonicalPath={`/tools/${tool.slug}/`}
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '计算工具中心', url: '/tools/' },
+    { name: tool.title, url: `/tools/${tool.slug}/` },
+  ]}
+>
+  <section class="stage-midnight text-[#F3F0E8] py-10 border-b border-[#B49A6A]/35">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 space-y-3">
+      <div class="flex items-center gap-2.5 text-xs font-mono-num">
+        <span class="px-2 py-0.5 bg-[#B64B3E] text-[#F3F0E8] font-bold">TOOL {tool.code} // 12</span>
+        <a href="/tools/" class="text-[#D7BF91] hover:underline">返回全部工具总览 →</a>
+      </div>
+      <h1 class="font-serif-display text-3xl sm:text-4xl font-extrabold">{tool.title}</h1>
+      <p class="text-sm sm:text-base text-[#A7B2A1] max-w-3xl">{tool.description}</p>
+    </div>
+  </section>
+
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+    <!-- 实时交互工具区 -->
+    <div class="bg-white border border-[#D9D3C4] p-6 sm:p-8 shadow-xs" id="tool-root" data-mode={tool.mode}>
+      {tool.mode === 'brand_compare' ? (
+        <div class="space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {[0, 1, 2].map((idx) => (
+              <div>
+                <label class="block text-xs font-semibold text-[#585D54] mb-1">选择品牌 #{idx + 1}</label>
+                <select class="cmp-select w-full border border-[#D9D3C4] bg-[#FCFAF5] px-3 py-2.5 text-sm min-h-[44px]" data-idx={idx}>
+                  {BRANDS.map((b, bi) => (
+                    <option value={b.slug} selected={bi === idx}>#{String(b.rank).padStart(2, '0')} {b.name}</option>
+                  ))}
+                </select>
+              </div>
+            ))}
+          </div>
+          <div id="cmp-output" class="overflow-x-auto"></div>
+        </div>
+      ) : tool.mode === 'budget_selector' ? (
+        <div class="space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="budget-max" class="block text-xs font-semibold text-[#585D54] mb-1">月付最高预算 (¥)</label>
+              <input id="budget-max" type="number" min="5" max="200" step="1" value="22" class="w-full border border-[#D9D3C4] bg-[#FCFAF5] px-3 py-2.5 text-sm font-mono-num min-h-[44px]" />
+            </div>
+            <div>
+              <label for="traffic-min" class="block text-xs font-semibold text-[#585D54] mb-1">每月最低流量需求 (GB)</label>
+              <input id="traffic-min" type="number" min="0" max="1000" step="10" value="100" class="w-full border border-[#D9D3C4] bg-[#FCFAF5] px-3 py-2.5 text-sm font-mono-num min-h-[44px]" />
+            </div>
+          </div>
+          <div id="budget-output" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        </div>
+      ) : (
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+          <div class="md:col-span-6 space-y-4">
+            {tool.inputs.map((inp) => (
+              <div>
+                <label for={`inp-${inp.id}`} class="block text-xs font-semibold text-[#252923] mb-1">{inp.label}</label>
+                <input
+                  id={`inp-${inp.id}`}
+                  data-key={inp.id}
+                  type="number"
+                  min={inp.min}
+                  step={inp.step}
+                  value={inp.defaultVal}
+                  class="tool-input w-full border border-[#D9D3C4] bg-[#FCFAF5] px-3.5 py-2.5 text-sm font-mono-num min-h-[44px]"
+                />
+              </div>
+            ))}
+          </div>
+          <div class="md:col-span-6 bg-[#102D25] text-[#F3F0E8] p-6 border border-[#B49A6A]/45 space-y-4">
+            <div class="text-xs font-mono-num uppercase tracking-wider text-[#D7BF91]">实时计算结果</div>
+            <div id="calc-result" class="space-y-3 font-mono-num text-sm"></div>
+          </div>
+        </div>
+      )}
+    </div>
+
+    <!-- 公式、单位、示例与边界说明 -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+      <div class="bg-[#FCFAF5] border border-[#D9D3C4] p-5 space-y-2">
+        <h2 class="font-serif-display text-lg font-bold text-[#252923]">计算公式与单位说明</h2>
+        <p class="font-mono-num text-xs bg-white border border-[#D9D3C4] p-3 text-[#102D25]">{tool.formula}</p>
+        <p class="text-xs text-[#585D54] leading-relaxed">{tool.unitNote}</p>
+      </div>
+      <div class="bg-[#FCFAF5] border border-[#D9D3C4] p-5 space-y-2">
+        <h2 class="font-serif-display text-lg font-bold text-[#252923]">实算示例与边界条件</h2>
+        <p class="text-xs text-[#252923] leading-relaxed"><strong>示例：</strong>{tool.exampleText}</p>
+        <p class="text-xs text-[#585D54] leading-relaxed"><strong>边界：</strong>{tool.boundaryNote}</p>
+        <div class="pt-1">
+          <a href={tool.relatedArticle.href} class="text-xs font-semibold text-[#102D25] hover:text-[#B64B3E] underline">
+            阅读相关深度文章：{tool.relatedArticle.title} →
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 其余工具快捷切换 -->
+    <div class="bg-white border border-[#D9D3C4] p-5">
+      <div class="text-xs font-mono-num font-bold text-[#585D54] uppercase mb-3">切换其他 12 款实用工具</div>
+      <div class="flex flex-wrap gap-2 text-xs">
+        {TOOLS_LIST.map((t) => (
+          <a
+            href={`/tools/${t.slug}/`}
+            class={`px-3 py-1.5 border ${t.slug === tool.slug ? 'bg-[#102D25] text-[#F3F0E8] border-[#102D25] font-bold' : 'bg-[#F3F0E8] text-[#252923] border-[#D9D3C4] hover:border-[#102D25]'}`}
+          >
+            {t.code}. {t.shortTitle}
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script is:inline define:vars={{ brandPayload }}>
+    (function () {
+      const root = document.getElementById('tool-root');
+      if (!root) return;
+      const mode = root.getAttribute('data-mode');
+
+      if (mode === 'brand_compare') {
+        const selects = Array.from(document.querySelectorAll('.cmp-select'));
+        const out = document.getElementById('cmp-output');
+        function renderCmp() {
+          const picked = selects.map((s) => brandPayload.find((b) => b.slug === s.value)).filter(Boolean);
+          const rows = [
+            ['排名顺位', (b) => '#' + String(b.rank).padStart(2, '0')],
+            ['月付入门', (b) => (b.monthlyPrice !== null ? '¥' + b.monthlyPrice + '/月' : '暂未公布')],
+            ['月度流量', (b) => (b.monthlyGb !== null ? b.monthlyGb + ' GB' : '暂未公布')],
+            ['月付每 GB 成本', (b) => (b.monthlyPrice && b.monthlyGb ? '¥' + (b.monthlyPrice / b.monthlyGb).toFixed(3) + '/GB' : '—')],
+            ['年付参考', (b) => (b.annualPrice !== null ? '¥' + b.annualPrice + '/年' : '—')],
+            ['一次性不限时', (b) => (b.oneTimePrice !== null ? '¥' + b.oneTimePrice + (b.oneTimeGb ? ' / ' + b.oneTimeGb + 'GB' : '') : '—')],
+            ['优惠码', (b) => b.coupon || '暂无'],
+            ['线路架构', (b) => b.lineTypes],
+          ];
+          out.innerHTML =
+            '<table class="w-full text-left text-xs border border-[#D9D3C4]">' +
+            '<thead class="bg-[#EAE5D9]"><tr><th class="p-3">对比指标</th>' +
+            picked.map((b) => '<th class="p-3 font-bold text-[#102D25]">' + b.name + '</th>').join('') +
+            '</tr></thead><tbody class="divide-y divide-[#EAE5D9]">' +
+            rows.map(([lbl, fn]) => '<tr><td class="p-3 font-semibold bg-[#FCFAF5]">' + lbl + '</td>' + picked.map((b) => '<td class="p-3 font-mono-num">' + fn(b) + '</td>').join('') + '</tr>').join('') +
+            '</tbody></table>';
+        }
+        selects.forEach((s) => s.addEventListener('change', renderCmp));
+        renderCmp();
+        return;
+      }
+
+      if (mode === 'budget_selector') {
+        const bInput = document.getElementById('budget-max');
+        const tInput = document.getElementById('traffic-min');
+        const out = document.getElementById('budget-output');
+        function renderBudget() {
+          const maxB = Number(bInput.value) || 0;
+          const minT = Number(tInput.value) || 0;
+          const list = brandPayload
+            .filter((b) => b.monthlyPrice !== null && b.monthlyPrice <= maxB && (minT === 0 || (b.monthlyGb !== null && b.monthlyGb >= minT)))
+            .sort((a, b) => (a.monthlyGb && b.monthlyGb ? a.monthlyPrice / a.monthlyGb - b.monthlyPrice / b.monthlyGb : a.monthlyPrice - b.monthlyPrice));
+          if (list.length === 0) {
+            out.innerHTML = '<div class="col-span-2 p-4 bg-[#F3F0E8] text-xs text-[#585D54]">当前预算与流量组合暂无完全匹配方案，建议适当放宽预算或降低月度流量门槛。</div>';
+            return;
+          }
+          out.innerHTML = list
+            .map((b) => {
+              const u = b.monthlyGb ? '¥' + (b.monthlyPrice / b.monthlyGb).toFixed(3) + '/GB' : '—';
+              return (
+                '<div class="p-4 border border-[#D9D3C4] bg-[#FCFAF5] flex items-center justify-between gap-3 text-xs">' +
+                '<div><a href="/brands/' + b.slug + '/" class="font-bold text-sm text-[#102D25]">#' + b.rank + ' ' + b.name + '</a>' +
+                '<div class="font-mono-num text-[#585D54] mt-0.5">¥' + b.monthlyPrice + '/月 · ' + (b.monthlyGb ? b.monthlyGb + 'GB' : '暂未公布') + '</div></div>' +
+                '<div class="text-right font-mono-num"><div class="font-bold text-[#B64B3E]">' + u + '</div>' +
+                '<a href="' + b.affUrl + '" target="_blank" rel="sponsored noopener noreferrer" class="underline text-[#102D25]">官网 →</a></div></div>'
+              );
+            })
+            .join('');
+        }
+        bInput.addEventListener('input', renderBudget);
+        tInput.addEventListener('input', renderBudget);
+        renderBudget();
+        return;
+      }
+
+      const out = document.getElementById('calc-result');
+      const inputs = Array.from(document.querySelectorAll('.tool-input'));
+
+      function val(key) {
+        const el = inputs.find((i) => i.getAttribute('data-key') === key);
+        const n = el ? Number(el.value) : 0;
+        return Number.isFinite(n) ? n : 0;
+      }
+
+      function line(label, value, highlight) {
+        return '<div class="flex items-baseline justify-between border-b border-[#B49A6A]/25 pb-2"><span class="text-[#A7B2A1]">' + label + '</span><span class="' + (highlight ? 'text-xl font-bold text-[#D7BF91]' : 'font-bold text-[#F3F0E8]') + '">' + value + '</span></div>';
+      }
+
+      function compute() {
+        let html = '';
+        if (mode === 'per_gb') {
+          const p = Math.max(0.01, val('price'));
+          const t = Math.max(1, val('traffic'));
+          const d = Math.max(0.1, val('discount'));
+          const m = Math.max(0.1, val('mult'));
+          const effTraffic = t / m;
+          const origUnit = p / effTraffic;
+          const discPrice = p * d;
+          const discUnit = discPrice / effTraffic;
+          html =
+            line('折后实际应付', '¥' + discPrice.toFixed(2), false) +
+            line('倍率折算可用流量', effTraffic.toFixed(1) + ' GB', false) +
+            line('原价每 GB 成本', '¥' + origUnit.toFixed(3) + '/GB', false) +
+            line('折后每 GB 成本', '¥' + discUnit.toFixed(3) + '/GB', true);
+        } else if (mode === 'effective_cost') {
+          const p = Math.max(0.01, val('price'));
+          const q = Math.max(1, val('quota'));
+          const u = Math.max(0.1, val('used'));
+          const actual = Math.min(q, u);
+          const util = (actual / q) * 100;
+          const realUnit = p / actual;
+          html =
+            line('套餐流量利用率', util.toFixed(1) + '%', false) +
+            line('月底作废浪费', Math.max(0, q - u).toFixed(1) + ' GB', false) +
+            line('实际有效每 GB 单价', '¥' + realUnit.toFixed(3) + '/GB', true);
+        } else if (mode === 'annual_monthly_cmp') {
+          const m = Math.max(0.1, val('monthly'));
+          const a = Math.max(0.1, val('annual'));
+          const mos = Math.max(1, val('months'));
+          const totalMonthly = m * mos;
+          const diff = totalMonthly - a;
+          const breakeven = a / m;
+          html =
+            line(mos + ' 个月累计月付', '¥' + totalMonthly.toFixed(2), false) +
+            line('年付实付总额', '¥' + a.toFixed(2), false) +
+            line('年付回本临界点', breakeven.toFixed(1) + ' 个月', false) +
+            line('周期费用差额', (diff >= 0 ? '年付省 ¥' + diff.toFixed(2) : '月付省 ¥' + Math.abs(diff).toFixed(2)), true);
+        } else if (mode === 'annual_eq') {
+          const a = Math.max(0.1, val('annual'));
+          const g = Math.max(1, val('perMonthGb'));
+          const per = Math.max(1, val('periods'));
+          const totalGb = g * per;
+          html =
+            line('全年总流量额度', totalGb.toFixed(0) + ' GB', false) +
+            line('折合月均参考', '¥' + (a / 12).toFixed(2) + '/月', false) +
+            line('年付每 GB 单位成本', '¥' + (a / totalGb).toFixed(3) + '/GB', true);
+        } else if (mode === 'onetime_cycle') {
+          const p = Math.max(0.1, val('price'));
+          const t = Math.max(1, val('totalGb'));
+          const u = Math.max(0.1, val('monthlyUse'));
+          const months = t / u;
+          html =
+            line('一次性单 GB 成本', '¥' + (p / t).toFixed(3) + '/GB', false) +
+            line('预计可用周期', months.toFixed(1) + ' 个月', true) +
+            line('等效月均支出', '¥' + (p / months).toFixed(2) + '/月', false);
+        } else if (mode === 'multiplier') {
+          const q = Math.max(1, val('quota'));
+          const m = Math.max(0.1, val('mult'));
+          const r = Math.max(0, val('rawUse'));
+          html =
+            line('实际可用总数据', (q / m).toFixed(1) + ' GB', true) +
+            line('日均可用数据 (30天)', (q / m / 30).toFixed(2) + ' GB/天', false) +
+            line('传输 ' + r + 'GB 实际扣费', (r * m).toFixed(1) + ' GB', false);
+        } else if (mode === 'monthly_need') {
+          const w = Math.max(0, val('webHoursPerDay'));
+          const v = Math.max(0, val('videoHoursPerDay'));
+          const ex = Math.max(0, val('extraGb'));
+          const net = w * 30 * 0.08 + v * 30 * 2.0 + ex;
+          const safe = net * 1.3;
+          html =
+            line('月度净流量消耗估算', net.toFixed(1) + ' GB', false) +
+            line('含 1.3x 安全余量推荐', Math.ceil(safe) + ' GB/月', true);
+        } else if (mode === 'video_traffic') {
+          const br = Math.max(0.1, val('bitrateMbps'));
+          const hrs = Math.max(0.1, val('hoursPerDay'));
+          const m = Math.max(0.1, val('mult'));
+          const perHr = ((br * 3600) / 8 / 1000) * 1.06;
+          const monthlyDeduct = perHr * hrs * 30 * m;
+          html =
+            line('每小时约耗真实数据', perHr.toFixed(2) + ' GB/h', false) +
+            line('每日约扣流量', (perHr * hrs * m).toFixed(2) + ' GB/天', false) +
+            line('30天累计扣除额度', monthlyDeduct.toFixed(1) + ' GB/月', true);
+        } else if (mode === 'bandwidth_speed') {
+          const mbps = Math.max(1, val('mbps'));
+          const loss = Math.min(80, Math.max(0, val('overheadPct'))) / 100;
+          const peak = mbps / 8;
+          html =
+            line('理论峰值速率', peak.toFixed(2) + ' MB/s', false) +
+            line('代理有效吞吐估算', (peak * (1 - loss)).toFixed(2) + ' MB/s', true);
+        } else if (mode === 'download_time') {
+          const f = Math.max(0.1, val('fileGb'));
+          const s = Math.max(0.1, val('speedMBs'));
+          const m = Math.max(0.1, val('mult'));
+          const sec = (f * 1024) / s;
+          html =
+            line('预计下载耗时', (sec / 60).toFixed(1) + ' 分钟（' + Math.round(sec) + ' 秒）', true) +
+            line('套餐实际扣除流量', (f * m).toFixed(2) + ' GB', false);
+        }
+        out.innerHTML = html;
+      }
+
+      inputs.forEach((el) => el.addEventListener('input', compute));
+      compute();
+    })();
+  </script>
+</BaseLayout>

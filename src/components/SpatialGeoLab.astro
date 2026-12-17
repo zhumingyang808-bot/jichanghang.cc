@@ -1,0 +1,377 @@
+---
+import { BRANDS } from '../data/brands';
+import { formatPriceLabel } from '../utils/pricing';
+
+const topThree = BRANDS.slice(0, 3);
+---
+
+<div class="relative w-full min-h-[380px] sm:min-h-[450px] lg:min-h-[530px] flex items-center justify-center select-none">
+  <!-- 柔和环境光晕，融入午夜祖母绿首屏，无生硬矩形框 -->
+  <div
+    aria-hidden="true"
+    class="absolute inset-0 bg-radial from-[#20473B]/65 via-[#102D25]/15 to-transparent blur-2xl pointer-events-none"
+  ></div>
+
+  <div class="relative w-full h-[380px] sm:h-[450px] lg:h-[530px] overflow-hidden">
+    <!-- 四角精密仪器刻度角标 -->
+    <span aria-hidden="true" class="absolute top-3 left-3 w-4 h-4 border-t border-l border-[#B49A6A]/55 pointer-events-none"></span>
+    <span aria-hidden="true" class="absolute top-3 right-3 w-4 h-4 border-t border-r border-[#B49A6A]/55 pointer-events-none"></span>
+    <span aria-hidden="true" class="absolute bottom-3 left-3 w-4 h-4 border-b border-l border-[#B49A6A]/55 pointer-events-none"></span>
+    <span aria-hidden="true" class="absolute bottom-3 right-3 w-4 h-4 border-b border-r border-[#B49A6A]/55 pointer-events-none"></span>
+
+    <!-- 真三维透视投影 Canvas 沙盘（占右侧画面 75%–90%，支持有限角度拖动旋转与视差） -->
+    <canvas
+      id="spatial-geo-canvas"
+      class="w-full h-full block cursor-grab active:cursor-grabbing"
+      role="img"
+      aria-label="机场夯网络地理概念三维地形沙盘示意图"
+    ></canvas>
+
+    <!-- 左上角研究仪器说明铭牌 -->
+    <div class="vitrine-dark absolute top-4 left-4 sm:top-5 sm:left-5 px-3.5 py-2.5 max-w-[245px] pointer-events-none">
+      <div class="flex items-center gap-2">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#D7BF91]"></span>
+        <span class="font-mono-num text-[10px] tracking-[0.2em] uppercase text-[#D7BF91] font-bold">
+          GEO CONCEPT // 3D SANDBOX
+        </span>
+      </div>
+      <div class="text-xs font-serif-display text-[#F3F0E8] mt-1 font-semibold">
+        亚太—欧美网络地理概念沙盘
+      </div>
+      <div class="font-mono-num text-[10px] text-[#A7B2A1] mt-0.5">
+        概念示意图 · 支持拖动微调视角
+      </div>
+    </div>
+
+    <!-- 右下角动态前三大品牌实时价格索引（直读 brands.ts，绝无快狸 ¥15） -->
+    <div class="vitrine-dark absolute bottom-4 right-4 sm:bottom-5 sm:right-5 p-3 w-[235px] sm:w-[260px]">
+      <div class="flex items-center justify-between pb-1.5 mb-2 border-b border-[#B49A6A]/30">
+        <span class="font-mono-num text-[10px] tracking-[0.16em] text-[#D7BF91] font-bold uppercase">
+          TOP 03 // 数据库直读
+        </span>
+        <a href="#top6-ranking" class="font-mono-num text-[10px] text-[#F3F0E8]/85 hover:text-[#D7BF91]">
+          前六榜单 →
+        </a>
+      </div>
+      <div class="space-y-1.5">
+        {topThree.map((b) => (
+          <a
+            href={`/brands/${b.slug}/`}
+            class="flex items-center justify-between py-1 px-1.5 hover:bg-[#102D25]/85 transition-colors group"
+          >
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="font-mono-num text-[11px] font-bold text-[#B64B3E]">0{b.rank}</span>
+              <span class="text-xs font-serif-display font-bold text-[#F3F0E8] group-hover:text-[#D7BF91] truncate">
+                {b.name}
+              </span>
+            </div>
+            <span class="font-mono-num text-[11px] text-[#D7BF91] shrink-0">
+              {formatPriceLabel(b.monthlyEntryPrice, '月付')}
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    const canvas = document.getElementById('spatial-geo-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isDesktop = window.innerWidth >= 1024;
+    const cols = isDesktop ? 36 : 24;
+    const rows = isDesktop ? 26 : 18;
+
+    function elevation(ix, iz) {
+      const x = (ix / cols) * 2 - 1;
+      const z = (iz / rows) * 2 - 1;
+      const m1 = Math.exp(-((x + 0.22) ** 2 * 3.6 + (z - 0.14) ** 2 * 4.1)) * 1.18;
+      const m2 = Math.exp(-((x - 0.44) ** 2 * 4.2 + (z + 0.32) ** 2 * 4.5)) * 0.98;
+      const m3 = Math.exp(-((x + 0.58) ** 2 * 5.2 + (z + 0.26) ** 2 * 5.5)) * 0.74;
+      const ridge = Math.sin(x * 3.4 + z * 2.1) * 0.14 + Math.cos(z * 4.2 - x * 1.5) * 0.09;
+      return Math.max(0.02, m1 + m2 + m3 + ridge);
+    }
+
+    const hubs = [
+      { name: 'HKG 22°N', gx: 0.42, gz: 0.58, color: '#B64B3E', lift: 0.24 },
+      { name: 'TYO 35°N', gx: 0.68, gz: 0.38, color: '#D7BF91', lift: 0.3 },
+      { name: 'SIN 01°N', gx: 0.28, gz: 0.74, color: '#F3F0E8', lift: 0.2 },
+      { name: 'LAX 118°W', gx: 0.88, gz: 0.22, color: '#B64B3E', lift: 0.34 },
+      { name: 'FRA 08°E', gx: 0.14, gz: 0.26, color: '#A7B2A1', lift: 0.24 },
+    ];
+
+    const routes = [
+      [0, 1, '#D7BF91'],
+      [0, 2, '#A7B2A1'],
+      [0, 3, '#B64B3E'],
+      [1, 3, '#D7BF91'],
+      [2, 4, '#A7B2A1'],
+      [1, 4, '#B49A6A'],
+    ];
+
+    let baseYaw = -0.54;
+    let basePitch = 0.52;
+    let yaw = baseYaw;
+    let pitch = basePitch;
+    let targetYaw = baseYaw;
+    let targetPitch = basePitch;
+    let pulse = 0;
+    let isDragging = false;
+    let lastX = 0;
+    let lastY = 0;
+    let paused = false;
+
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, isDesktop ? 2 : 1.5);
+      canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(260, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function project(wx, wy, wz, w, h) {
+      const cy = Math.cos(yaw);
+      const sy = Math.sin(yaw);
+      const cp = Math.cos(pitch);
+      const sp = Math.sin(pitch);
+
+      const x1 = wx * cy - wz * sy;
+      const z1 = wx * sy + wz * cy;
+      const y2 = wy * cp - z1 * sp;
+      const z2 = wy * sp + z1 * cp;
+
+      const scale = Math.min(w, h) * 0.94 / (2.85 + z2 * 0.38);
+      return {
+        x: w * 0.5 + x1 * scale,
+        y: h * 0.55 - y2 * scale,
+        z: z2,
+      };
+    }
+
+    function draw() {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      // 投影连续立体山脉地形（占右侧 75%–90%）
+      const pts = [];
+      for (let r = 0; r <= rows; r++) {
+        const rowPts = [];
+        for (let c = 0; c <= cols; c++) {
+          const wx = (c / cols - 0.5) * 3.15;
+          const wz = (r / rows - 0.5) * 2.35;
+          const wy = elevation(c, r) * 0.78 - 0.3;
+          rowPts.push({ p: project(wx, wy, wz, w, h), h: wy });
+        }
+        pts.push(rowPts);
+      }
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const a = pts[r][c];
+          const b = pts[r][c + 1];
+          const d = pts[r + 1][c];
+          const e = pts[r + 1][c + 1];
+          const avgH = (a.h + b.h + d.h + e.h) * 0.25;
+          const t = Math.min(1, Math.max(0, (avgH + 0.3) / 0.92));
+
+          ctx.beginPath();
+          ctx.moveTo(a.p.x, a.p.y);
+          ctx.lineTo(b.p.x, b.p.y);
+          ctx.lineTo(e.p.x, e.p.y);
+          ctx.lineTo(d.p.x, d.p.y);
+          ctx.closePath();
+
+          const g = Math.round(42 + t * 58);
+          const bl = Math.round(34 + t * 42);
+          ctx.fillStyle = `rgba(12, ${g}, ${bl}, ${0.44 + t * 0.44})`;
+          ctx.fill();
+
+          if (t > 0.52) {
+            ctx.strokeStyle = `rgba(215, 191, 145, ${0.22 + t * 0.32})`;
+            ctx.lineWidth = 1.05;
+          } else {
+            ctx.strokeStyle = `rgba(180, 154, 106, ${0.12 + t * 0.14})`;
+            ctx.lineWidth = 0.6;
+          }
+          ctx.stroke();
+        }
+      }
+
+      const hubProj = hubs.map((hb) => {
+        const cx = hb.gx * cols;
+        const cz = hb.gz * rows;
+        const wx = (hb.gx - 0.5) * 3.15;
+        const wz = (hb.gz - 0.5) * 2.35;
+        const baseWy = elevation(cx, cz) * 0.78 - 0.3;
+        const topWy = baseWy + hb.lift;
+        return {
+          ...hb,
+          base: project(wx, baseWy, wz, w, h),
+          top: project(wx, topWy, wz, w, h),
+          wx,
+          topWy,
+          wz,
+        };
+      });
+
+      // 多层跨区域立体航线 + 金色流动光点
+      routes.forEach(([i, j, color], idx) => {
+        const h1 = hubProj[i];
+        const h2 = hubProj[j];
+        const steps = 32;
+        const arcPts = [];
+        ctx.beginPath();
+        for (let s = 0; s <= steps; s++) {
+          const u = s / steps;
+          const mx = h1.wx + (h2.wx - h1.wx) * u;
+          const mz = h1.wz + (h2.wz - h1.wz) * u;
+          const my = h1.topWy + (h2.topWy - h1.topWy) * u + Math.sin(u * Math.PI) * 0.46;
+          const sp = project(mx, my, mz, w, h);
+          arcPts.push(sp);
+          if (s === 0) ctx.moveTo(sp.x, sp.y);
+          else ctx.lineTo(sp.x, sp.y);
+        }
+        ctx.strokeStyle = color;
+        ctx.lineWidth = color === '#B64B3E' ? 2.1 : 1.3;
+        ctx.stroke();
+
+        // 缓慢移动的金色光点
+        if (!reducedMotion) {
+          const tPos = ((pulse * 0.22 + idx * 0.19) % 1) * steps;
+          const i0 = Math.floor(tPos);
+          const sp = arcPts[Math.min(steps, i0)];
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, 2.4, 0, Math.PI * 2);
+          ctx.fillStyle = '#D7BF91';
+          ctx.fill();
+        }
+      });
+
+      // 坐标文字自动碰撞避让布局
+      const placedBoxes = [];
+      ctx.font = '600 10px "JetBrains Mono", monospace';
+      hubProj.forEach((hb, idx) => {
+        ctx.beginPath();
+        ctx.moveTo(hb.base.x, hb.base.y);
+        ctx.lineTo(hb.top.x, hb.top.y);
+        ctx.strokeStyle = 'rgba(215, 191, 145, 0.78)';
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+
+        // 扩散光波
+        const wave = ((pulse * 0.6 + idx * 0.35) % 1);
+        ctx.beginPath();
+        ctx.arc(hb.top.x, hb.top.y, 4.5 + wave * 9, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(215, 191, 145, ${(1 - wave) * 0.45})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(hb.top.x, hb.top.y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = hb.color;
+        ctx.fill();
+        ctx.strokeStyle = '#F3F0E8';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        const tw = ctx.measureText(hb.name).width + 8;
+        const th = 14;
+        const candidates = [
+          { dx: 10, dy: -4 },
+          { dx: -tw - 6, dy: -4 },
+          { dx: 10, dy: 14 },
+          { dx: -tw - 6, dy: 14 },
+          { dx: 10, dy: -18 },
+        ];
+        let lx = hb.top.x + 10;
+        let ly = hb.top.y - 4;
+        for (const cand of candidates) {
+          const cx0 = hb.top.x + cand.dx;
+          const cy0 = hb.top.y + cand.dy - th;
+          const collides = placedBoxes.some(
+            (b) => !(cx0 + tw < b.x || cx0 > b.x + b.w || cy0 + th < b.y || cy0 > b.y + b.h)
+          );
+          if (!collides && cx0 > 6 && cx0 + tw < w - 6) {
+            lx = cx0;
+            ly = hb.top.y + cand.dy;
+            break;
+          }
+        }
+        placedBoxes.push({ x: lx, y: ly - th, w: tw, h: th });
+
+        ctx.fillStyle = 'rgba(8, 31, 25, 0.72)';
+        ctx.fillRect(lx - 3, ly - 10, tw, 13);
+        ctx.fillStyle = '#F3F0E8';
+        ctx.fillText(hb.name, lx + 1, ly);
+      });
+    }
+
+    resize();
+    draw();
+
+    window.addEventListener('resize', function () {
+      resize();
+      draw();
+    });
+
+    document.addEventListener('visibilitychange', function () {
+      paused = document.hidden;
+    });
+
+    if (isDesktop && !reducedMotion) {
+      const container = canvas.parentElement;
+      canvas.addEventListener('mousedown', function (e) {
+        isDragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+      });
+      window.addEventListener('mouseup', function () {
+        isDragging = false;
+      });
+      window.addEventListener('mousemove', function (e) {
+        if (isDragging) {
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          baseYaw = Math.max(-1.05, Math.min(-0.1, baseYaw + dx * 0.004));
+          basePitch = Math.max(0.28, Math.min(0.82, basePitch + dy * 0.003));
+          targetYaw = baseYaw;
+          targetPitch = basePitch;
+        }
+      });
+
+      container.addEventListener('mousemove', function (e) {
+        if (isDragging) return;
+        const rect = container.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        targetYaw = baseYaw + nx * 0.22;
+        targetPitch = basePitch - ny * 0.14;
+      });
+      container.addEventListener('mouseleave', function () {
+        if (!isDragging) {
+          targetYaw = baseYaw;
+          targetPitch = basePitch;
+        }
+      });
+
+      function tick() {
+        if (!paused) {
+          yaw += (targetYaw - yaw) * 0.08;
+          pitch += (targetPitch - pitch) * 0.08;
+          pulse += 0.025;
+          draw();
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+  })();
+</script>

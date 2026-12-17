@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { BRANDS, TOP_SIX_BRANDS } from '../data/brands';
+---
+
+<BaseLayout
+  title="机场评测汇总：2026–2027 重点品牌深度评测与 30 家档案 | 机场夯"
+  description="浏览机场夯对快狸、极连云、光年梯、大佬云、光速云、暮光加速等 30 家机场的独立评测、套餐分析、优惠码与避坑注意事项。"
+  canonicalPath="/airport-reviews/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '机场评测汇总', url: '/airport-reviews/' },
+  ]}
+>
+  <section class="bg-[#F2F0E8] swiss-rule-grid py-10 border-b border-[#D8D2C5]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-3">
+      <span class="font-mono-num text-xs font-bold text-[#A83D35] uppercase tracking-widest">REVIEWS & AUDITS // 30 BRANDS</span>
+      <h1 class="font-serif-display text-3xl sm:text-4xl font-extrabold text-[#24251F]">2026–2027 机场评测汇总与品牌深度分析</h1>
+      <p class="text-base text-[#5A5B53] max-w-3xl">
+        每家品牌均设有独立收藏评测档案，覆盖适用人群、各周期套餐费用、每 GB 成本核算、线路特征、优惠码规则与购前注意事项。
+      </p>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 space-y-10">
+    <div>
+      <h2 class="font-serif-display text-2xl font-bold text-[#24251F] mb-4">重点深评（前六名核心品牌）</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {TOP_SIX_BRANDS.map((b) => (
+          <article class="ticket-card p-6 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="stamp-vermilion font-mono-num text-xs font-bold px-2 py-0.5">TOP 0{b.rank}</span>
+                <span class="font-mono-num text-xs text-[#5A5B53]">{b.packages.length} 档套餐</span>
+              </div>
+              <h3 class="font-serif-display text-xl font-bold text-[#24251F] mt-3">
+                <a href={`/brands/${b.slug}/`} class="hover:text-[#193F32]">{b.name} 深度评测</a>
+              </h3>
+              <p class="text-sm text-[#5A5B53] mt-2 leading-relaxed">{b.tagline}</p>
+            </div>
+            <a href={`/brands/${b.slug}/`} class="inline-flex items-center text-sm font-semibold text-[#A83D35] hover:underline">
+              阅读完整评测与套餐明细 →
+            </a>
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h2 class="font-serif-display text-2xl font-bold text-[#24251F] mb-4">全部 30 家品牌独立评测入口</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+        {BRANDS.map((b) => (
+          <a href={`/brands/${b.slug}/`} class="ticket-card p-3.5">
+            <div class="font-mono-num text-xs text-[#A83D35]">#{b.rank}</div>
+            <div class="font-bold text-sm text-[#24251F] mt-0.5">{b.name}</div>
+            <div class="text-xs font-mono-num text-[#193F32] mt-1">
+              {b.monthlyEntryPrice !== null ? `¥${b.monthlyEntryPrice}/月` : `¥${b.oneTimePrice} 一次性`}
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

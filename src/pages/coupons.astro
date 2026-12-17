@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { BRANDS } from '../data/brands';
+
+const brandsWithCoupons = BRANDS.filter((b) => Boolean(b.couponCode));
+---
+
+<BaseLayout
+  title="机场优惠码与适用条件汇总：折扣口径与一次性限制说明 | 机场夯"
+  description="汇总机场夯 30 家品牌数据库中明确收录的优惠码与活动折扣，标注具体适用套餐、折后参考价及一次性套餐限制条件。"
+  canonicalPath="/coupons/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '优惠码与适用条件', url: '/coupons/' },
+  ]}
+>
+  <section class="stage-midnight text-[#F3F0E8] py-10 border-b border-[#B49A6A]/35">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-3">
+      <span class="font-mono-num text-xs font-bold text-[#D7BF91] uppercase tracking-widest">COUPONS // {brandsWithCoupons.length} 家已收录优惠码</span>
+      <h1 class="font-serif-display text-3xl sm:text-4xl font-extrabold">机场优惠码与适用条件汇总</h1>
+      <p class="text-sm sm:text-base text-[#A7B2A1] max-w-3xl">
+        严格遵循原始品牌资料，不得将周期订阅优惠码直接套用至一次性不限时套餐或未明确适用的产品，下单前请以结算页实际扣减为准。
+      </p>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+    <div class="bg-white border border-[#D9D3C4] divide-y divide-[#EAE5D9]">
+      {brandsWithCoupons.map((b) => (
+        <div class="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-3">
+              <a href={`/brands/${b.slug}/`} class="font-serif-display text-lg font-bold text-[#102D25] hover:text-[#B64B3E]">{b.name}</a>
+              <span class="font-mono-num text-xs font-bold px-2.5 py-0.5 border border-[#B64B3E] text-[#B64B3E] bg-[#F3F0E8]">{b.couponCode}</span>
+            </div>
+            <p class="text-xs text-[#585D54]">{b.couponNote}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 text-xs">
+            <a href={`/brands/${b.slug}/`} class="px-3 py-2 border border-[#D9D3C4] font-semibold text-[#252923]">查看档案</a>
+            <a href={b.affUrl} target="_blank" rel="sponsored noopener noreferrer" class="px-4 py-2 bg-[#102D25] text-[#F3F0E8] font-semibold">前往官网 →</a>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

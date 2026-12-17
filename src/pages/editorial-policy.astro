@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="内容编辑规范与信息纠错｜机场夯"
+  description="说明机场夯的内容编辑标准、未知字段处理原则、商业链接关系披露以及数据纠错反馈方式。"
+  canonicalPath="/editorial-policy/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '内容编辑规范与纠错', url: '/editorial-policy/' },
+  ]}
+>
+  <section class="stage-midnight text-[#F3F0E8] py-10 border-b border-[#B49A6A]/35">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 space-y-2">
+      <span class="font-mono-num text-xs font-bold text-[#D7BF91]">EDITORIAL POLICY</span>
+      <h1 class="font-serif-display text-3xl sm:text-4xl font-extrabold">内容编辑规范、价格计算说明与信息纠错</h1>
+    </div>
+  </section>
+
+  <section class="max-w-4xl mx-auto px-4 sm:px-6 py-10">
+    <div class="bg-white border border-[#D9D3C4] p-6 sm:p-8 prose-editorial">
+      <h2>一、编辑独立性与数据一致性原则</h2>
+      <p>机场夯全站所有页面、排行榜、横向比较与计算工具均引用同一份数据文件（<code>src/data/brands.ts</code>）和统一计费模块（<code>src/utils/pricing.ts</code>），杜绝在不同文章之间出现价格冲突或手动拼接误差。</p>
+      <h2>二、未知信息处理与禁止虚构承诺</h2>
+      <p>对于未公开具体流量额度、运营年限、同时在线设备数或节点数量的套餐，本站一律标注“暂未公布”或以“—”占位，不将商业合作顺位包装为客观性能跑分，不虚构未发生的测速数值或用户评价。</p>
+      <h2>三、商业链接关系披露</h2>
+      <p>本站部分品牌官网入口包含推广识别参数，并统一配置 <code>rel="sponsored noopener noreferrer"</code>。用户通过链接注册不会产生额外加价，所有价格与优惠码均以品牌官网实时结算页为准。</p>
+      <h2>四、信息纠错指引</h2>
+      <p>如发现某品牌套餐已下架、价格调整或优惠码失效，可在核实官网控制台最新公告后，结合 <a href="/price-history/">价格变动记录</a> 与 <a href="/changelog/">资料更新日志</a> 核对版本状态。</p>
+    </div>
+  </section>
+</BaseLayout>

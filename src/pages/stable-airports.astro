@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { BRANDS } from '../data/brands';
+
+const lineBrands = BRANDS.filter((b) =>
+  ['kuaili', 'dalaoyun', 'xingdaomeng', 'weituyun', 'feimao', 'jilianyun', 'guangnianti', 'guangsuyun', 'muguang'].includes(b.slug)
+);
+---
+
+<BaseLayout
+  title="稳定专线机场推荐：IEPL / IPLC 专线与晚高峰选型指南 | 机场夯"
+  description="解析 IEPL、IPLC 专线与三网优化对晚高峰稳定性的影响，汇总机场夯数据库中明确标注专线与优化线路的品牌套餐档案。"
+  canonicalPath="/stable-airports/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '稳定专线机场推荐', url: '/stable-airports/' },
+  ]}
+>
+  <section class="bg-[#F2F0E8] swiss-rule-grid py-10 border-b border-[#D8D2C5]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-3">
+      <span class="font-mono-num text-xs font-bold text-[#193F32] uppercase tracking-widest">STABLE & DEDICATED LINES</span>
+      <h1 class="font-serif-display text-3xl sm:text-4xl font-extrabold text-[#24251F]">稳定专线机场推荐：IEPL / IPLC 架构与选型要点</h1>
+      <p class="text-base text-[#5A5B53] max-w-3xl">
+        <strong class="text-[#24251F]">核心结论：</strong>晚高峰（20:00–23:00）稳定性的关键在于跨境承载层是否避开公网国际出口拥塞。购买前应优先核对服务商的专线说明、单节点倍率与本地宽带兼容性，先用月付方案验证。
+      </p>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 space-y-8">
+    <div class="ticket-card p-6 prose-editorial max-w-none">
+      <h2>判断专线稳定性的三个客观维度</h2>
+      <ul>
+        <li><strong>跨境承载方式</strong>：IEPL（国际以太网专线）与 IPLC（国际私有租用线路）通过独立传输通道连接境内外入口与落地机房，相比公网直连更能减少晚高峰国际出口丢包。详见 <a href="/knowledge/iplc-vs-iepl/">IPLC 与 IEPL 区别详解</a>。</li>
+        <li><strong>入口与负载调度</strong>：多网 BGP 入口与智能负载均衡有助于缓解电信、联通、移动跨网绕路问题。</li>
+        <li><strong>倍率与限速条款</strong>：确认专线节点是否采用 1x 倍率计费，以及高流量套餐是否存在峰值策略调整。</li>
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="font-serif-display text-2xl font-bold text-[#24251F] mb-4">重点专线与主推品牌参考</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {lineBrands.map((b) => (
+          <div class="ticket-card p-5 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="font-mono-num text-xs font-bold text-[#A83D35]">#{b.rank}</span>
+                <span class="text-xs text-[#5A5B53]">{b.lineTypes.join(' / ')}</span>
+              </div>
+              <h3 class="font-serif-display text-lg font-bold text-[#24251F] mt-2">
+                <a href={`/brands/${b.slug}/`} class="hover:text-[#193F32]">{b.name}</a>
+              </h3>
+              <p class="text-xs text-[#5A5B53] mt-1.5 leading-relaxed">{b.tagline}</p>
+            </div>
+            <div class="pt-3 border-t border-dashed border-[#D8D2C5] flex items-center justify-between text-xs font-mono-num">
+              <span class="text-[#193F32] font-bold">{b.monthlyEntryPrice !== null ? `¥${b.monthlyEntryPrice}/月起` : '见官网'}</span>
+              <a href={`/brands/${b.slug}/`} class="text-[#A83D35] font-semibold">查看档案 →</a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

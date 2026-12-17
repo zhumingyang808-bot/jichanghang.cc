@@ -1,0 +1,65 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { BRANDS } from '../data/brands';
+import { calcMonthlyUnitCost, formatPriceLabel, formatTraffic, formatUnitPrice } from '../utils/pricing';
+
+const pairs = [
+  { a: 'kuaili', b: 'jilianyun', title: '快狸 vs 极连云：专线全 1x 月付/不限时对比', slug: '/knowledge/kuaili-vs-jilianyun-monthly/' },
+  { a: 'kuaili', b: 'guangnianti', title: '快狸 vs 光年梯：森狸 ¥120/年 vs 限时 ¥89/年', slug: '/knowledge/kuaili-vs-guangnianti-annual/' },
+  { a: 'muguang', b: 'kuaili', title: '暮光加速 vs 快狸：¥20/120GB vs ¥22/150GB 成本核算', slug: '/knowledge/muguang-vs-kuaili-cost/' },
+  { a: 'jilianyun', b: 'guangsuyun', title: '极连云 vs 光速云：600GB vs 247GB 一次性流量包对比', slug: '/knowledge/jilianyun-vs-guangsuyun-onetime/' },
+];
+---
+
+<BaseLayout
+  title="机场品牌横向比较专题：套餐、单价与线路差异对照 | 机场夯"
+  description="基于机场夯统一数据源对热门机场进行横向比较，对比月付门槛、年付总额、每 GB 成本、一次性流量包及优惠码适用条件。"
+  canonicalPath="/comparisons/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '品牌横向比较', url: '/comparisons/' },
+  ]}
+>
+  <section class="stage-midnight text-[#F3F0E8] py-10 border-b border-[#B49A6A]/35">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-3">
+      <span class="font-mono-num text-xs font-bold text-[#D7BF91] uppercase tracking-widest">COMPARISONS // 品牌横向比较</span>
+      <h1 class="font-serif-display text-3xl sm:text-4xl font-extrabold">热门机场品牌横向比较与差异对照</h1>
+      <p class="text-sm sm:text-base text-[#A7B2A1] max-w-3xl">
+        从同一计费口径对比两家品牌的入门价格、每 GB 成本、年付/一次性组合及优惠码条件，避免因周期混算做出误判。
+      </p>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {pairs.map((p) => {
+        const ba = BRANDS.find((x) => x.slug === p.a)!;
+        const bb = BRANDS.find((x) => x.slug === p.b)!;
+        const ua = calcMonthlyUnitCost(ba.monthlyEntryPrice, ba.monthlyEntryTrafficGb);
+        const ub = calcMonthlyUnitCost(bb.monthlyEntryPrice, bb.monthlyEntryTrafficGb);
+        return (
+          <div class="bg-white border border-[#D9D3C4] p-6 space-y-4">
+            <h2 class="font-serif-display text-xl font-bold text-[#252923]">{p.title}</h2>
+            <div class="grid grid-cols-2 gap-4 text-xs bg-[#F3F0E8] p-4 border border-[#D9D3C4]">
+              <div>
+                <div class="font-bold text-[#102D25] text-sm">{ba.name}</div>
+                <div class="font-mono-num mt-1">{formatPriceLabel(ba.monthlyEntryPrice, '月付')} · {formatTraffic(ba.monthlyEntryTrafficGb)}</div>
+                <div class="font-mono-num text-[#B64B3E] mt-0.5">{formatUnitPrice(ua)}</div>
+              </div>
+              <div>
+                <div class="font-bold text-[#102D25] text-sm">{bb.name}</div>
+                <div class="font-mono-num mt-1">{formatPriceLabel(bb.monthlyEntryPrice, '月付')} · {formatTraffic(bb.monthlyEntryTrafficGb)}</div>
+                <div class="font-mono-num text-[#B64B3E] mt-0.5">{formatUnitPrice(ub)}</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-3 text-xs font-semibold">
+              <a href={`/tools/brand-compare/?a=${ba.slug}&b=${bb.slug}`} class="px-3.5 py-2 bg-[#102D25] text-[#F3F0E8]">打开双品牌自由对比器 →</a>
+              <a href={`/brands/${ba.slug}/`} class="px-3 py-2 border border-[#D9D3C4] text-[#252923]">{ba.name}档案</a>
+              <a href={`/brands/${bb.slug}/`} class="px-3 py-2 border border-[#D9D3C4] text-[#252923]">{bb.name}档案</a>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </section>
+</BaseLayout>

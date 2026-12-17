@@ -1,0 +1,108 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CLIENTS, type ClientApp } from '../../data/clients';
+import { SITE_CONFIG } from '../../data/site';
+
+export function getStaticPaths() {
+  return CLIENTS.map((client) => ({
+    params: { slug: client.slug },
+    props: { client },
+  }));
+}
+
+interface Props {
+  client: ClientApp;
+}
+
+const { client } = Astro.props;
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: `${client.name} 安装配置与订阅导入教程（${client.platforms.join('/')}）`,
+  datePublished: '2026-12-16',
+  dateModified: client.checkedDate,
+  author: { '@type': 'Organization', name: SITE_CONFIG.name },
+  publisher: { '@id': `${SITE_CONFIG.url}/#organization` },
+};
+---
+
+<BaseLayout
+  title={`${client.name} 下载安装与机场订阅导入教程 | 机场夯`}
+  description={`${client.name}（${client.platforms.join('、')}）官方下载渠道、内核架构、订阅格式兼容性与分步导入教程，核查日期 ${client.checkedDate}。`}
+  canonicalPath={`/clients/${client.slug}/`}
+  ogType="article"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '客户端教程', url: '/clients/' },
+    { name: client.name, url: `/clients/${client.slug}/` },
+  ]}
+  schemas={[articleSchema]}
+>
+  <section class="bg-[#F2F0E8] swiss-rule-grid py-10 border-b border-[#D8D2C5]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-3">
+      <div class="flex flex-wrap items-center gap-2 text-xs font-mono-num">
+        <span class="stamp-forest font-bold px-2.5 py-1">{client.category}</span>
+        <span class="px-2.5 py-1 bg-white border border-[#D8D2C5] text-[#24251F]">状态：{client.maintenanceStatus}</span>
+        <span class="px-2.5 py-1 bg-white border border-[#D8D2C5] text-[#5A5B53]">核查日期：{client.checkedDate}</span>
+      </div>
+      <h1 class="font-serif-display text-3xl sm:text-4xl font-extrabold text-[#24251F]">{client.name} 官方渠道、配置与订阅导入指南</h1>
+      <p class="text-base text-[#5A5B53] max-w-3xl">{client.summary}</p>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <div class="lg:col-span-8 min-w-0">
+      <div class="ticket-card p-6 sm:p-8 prose-editorial max-w-none">
+        <h2>软件档案与兼容性信息</h2>
+        <div class="overflow-x-auto">
+          <table class="min-w-[420px]">
+            <tbody>
+              <tr><th>客户端名称</th><td>{client.name}</td></tr>
+              <tr><th>支持平台</th><td>{client.platforms.join('、')}</td></tr>
+              <tr><th>底层核心</th><td>{client.core}</td></tr>
+              <tr><th>支持配置格式</th><td>{client.configFormat}</td></tr>
+              <tr><th>官方发布渠道</th><td><a href={client.officialRepo} target="_blank" rel="noopener noreferrer">{client.officialRepo}</a>（{client.officialDownloadNote}）</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>适用人群</h2>
+        <p>{client.suitableFor}</p>
+
+        <h2>订阅导入与连接步骤</h2>
+        <ol>
+          {client.steps.map((s) => <li>{s}</li>)}
+        </ol>
+
+        <h2>安全与兼容性注意事项</h2>
+        <ul>
+          {client.cautions.map((c) => <li>{c}</li>)}
+        </ul>
+      </div>
+    </div>
+
+    <aside class="lg:col-span-4 min-w-0 space-y-5">
+      <div class="ticket-card p-5 space-y-3">
+        <h2 class="text-xs font-mono-num font-bold uppercase tracking-wider text-[#A83D35]">其他主流客户端</h2>
+        <ul class="space-y-2 text-sm">
+          {CLIENTS.filter((c) => c.slug !== client.slug).map((c) => (
+            <li>
+              <a href={`/clients/${c.slug}/`} class="text-[#24251F] hover:text-[#193F32] font-medium">
+                {c.name} <span class="text-xs text-[#5A5B53]">({c.platforms[0]})</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="ticket-card p-5 space-y-2.5 text-sm">
+        <h2 class="text-xs font-mono-num font-bold uppercase tracking-wider text-[#193F32]">相关排障与知识</h2>
+        <ul class="space-y-2">
+          <li><a href="/knowledge/subscription-import-troubleshooting/" class="text-[#24251F] hover:text-[#A83D35]">→ 订阅更新失败与超时排查</a></li>
+          <li><a href="/knowledge/tun-vs-system-proxy/" class="text-[#24251F] hover:text-[#A83D35]">→ TUN 模式与系统代理有什么区别？</a></li>
+          <li><a href="/ranking/" class="text-[#24251F] hover:text-[#A83D35]">→ 查看 30 家机场排行榜</a></li>
+        </ul>
+      </div>
+    </aside>
+  </section>
+</BaseLayout>

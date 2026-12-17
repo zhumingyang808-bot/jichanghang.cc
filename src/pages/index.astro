@@ -1,0 +1,668 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SpatialGeoLab from '../components/SpatialGeoLab.astro';
+import BrandEmblem from '../components/BrandEmblem.astro';
+import DecisionTools from '../components/DecisionTools.astro';
+import { BRANDS, TOP_SIX_BRANDS } from '../data/brands';
+import { CLIENTS } from '../data/clients';
+import { SITE_CONFIG } from '../data/site';
+import { computeDatabasePricingStats, calcPackageCost, formatPriceLabel, formatTraffic, formatUnitPrice } from '../utils/pricing';
+
+const allKnowledge = await getCollection('knowledge');
+const dbStats = computeDatabasePricingStats(BRANDS);
+const kuaili = BRANDS[0];
+const toolCount = 12;
+
+const flagshipTwo = TOP_SIX_BRANDS.slice(0, 2);
+const curatedFour = TOP_SIX_BRANDS.slice(2, 6);
+const topTenBrands = BRANDS.slice(0, 10);
+
+const monthlySorted = BRANDS.filter((b) => b.monthlyEntryPrice !== null && b.monthlyEntryTrafficGb !== null)
+  .map((b) => ({ brand: b, unit: Number((b.monthlyEntryPrice! / b.monthlyEntryTrafficGb!).toFixed(3)) }))
+  .sort((a, b) => a.unit - b.unit)
+  .slice(0, 5);
+
+const homeFaqs = [
+  {
+    q: '2026–2027 年选择机场应该先看哪些指标？',
+    a: '建议按顺序核对四个指标：第一，计费周期与实际月付门槛，首次使用优先月付验证本地宽带兼容性；第二，单 GB 实际成本与节点倍率政策；第三，专线架构（如 IEPL/IPLC 与三网优化）及设备并发限制；第四，客户端格式兼容性（Clash YAML / 通用 Base64 / sing-box JSON）。',
+  },
+  {
+    q: '月付、年付和一次性不限时套餐怎么选？',
+    a: '每天高频使用（办公、AI 工具、视频）建议选月付套餐以控制单 GB 成本；确认长期稳定后可对比年付实际总价与折算月均；仅作应急备用或低频查资料时，一次性不限时流量包可避免每月未使用流量清零。',
+  },
+  {
+    q: '机场夯的 30 家品牌数据库如何维护？',
+    a: '全站排行榜、品牌档案、价格对比表与计算器共用同一份规范化数据源（src/data/brands.ts）与统一计费模块（src/utils/pricing.ts），前六名固定为快狸、极连云、光年梯、大佬云、光速云、暮光加速，其余 24 家按固定顺位归档。',
+  },
+];
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '2026–2027 机场推荐前六核心榜单',
+  itemListOrder: 'https://schema.org/ItemListOrderAscending',
+  numberOfItems: TOP_SIX_BRANDS.length,
+  itemListElement: TOP_SIX_BRANDS.map((b) => ({
+    '@type': 'ListItem',
+    position: b.rank,
+    name: b.name,
+    url: `${SITE_CONFIG.url}/brands/${b.slug}/`,
+  })),
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: homeFaqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout
+  title="机场夯（jichanghang.cc）｜2026–2027 机场推荐、排行榜与深度评测"
+  description="机场夯整理 30 家机场真实套餐、月付/年付/不限时价格与每 GB 成本核算，提供 2026–2027 机场推荐前六名、完整排行榜、选型计算器与客户端教程。"
+  canonicalPath="/"
+  schemas={[itemListSchema, faqSchema]}
+>
+  <!-- 01｜年度机场推荐与立体网络沙盘（左侧约43% · 右侧约57%） -->
+  <section class="stage-midnight text-[#F3F0E8] border-b border-[#B49A6A]/35 relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-11 lg:py-12 relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-5 min-w-0 space-y-5">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span class="font-mono-num text-[11px] font-bold tracking-[0.18em] uppercase px-2.5 py-1 bg-[#B64B3E] text-[#F3F0E8]">
+              01 · 年度选购指南
+            </span>
+            <span class="font-mono-num text-[11px] tracking-[0.16em] text-[#D7BF91]">
+              {SITE_CONFIG.updatedAt} 数据同步
+            </span>
+          </div>
+
+          <h1 class="font-serif-display text-[2.2rem] sm:text-[2.95rem] lg:text-[3.15rem] font-extrabold tracking-tight leading-[1.15] text-[#F3F0E8]">
+            2026–2027 机场推荐与深度评测
+          </h1>
+
+          <div class="pl-4 border-l-2 border-[#B49A6A] space-y-1.5">
+            <p class="text-lg font-serif-display font-bold text-[#D7BF91]">
+              让每一次选择，都有据可依。
+            </p>
+            <p class="text-sm text-[#A7B2A1] leading-relaxed">
+              对比热门机场的套餐价格、流量额度、线路类型与设备限制，从月付入门到长期订阅，帮你找到符合预算和使用需求的方案。
+            </p>
+          </div>
+
+          <form action="/search/" method="get" class="flex flex-col sm:flex-row gap-2">
+            <label for="hero-search" class="sr-only">搜索品牌及文章</label>
+            <input
+              id="hero-search"
+              name="q"
+              type="search"
+              placeholder="搜索品牌（快狸/极连云）或深度文章..."
+              class="flex-1 bg-[#081F19]/90 border border-[#B49A6A]/45 focus:border-[#D7BF91] px-4 py-2.5 text-sm text-[#F3F0E8] placeholder:text-[#A7B2A1]/70 min-h-[44px]"
+            />
+            <button
+              type="submit"
+              class="px-5 py-2.5 bg-transparent hover:bg-[#B49A6A] border border-[#B49A6A] text-sm font-semibold text-[#D7BF91] hover:text-[#102D25] transition-colors min-h-[44px] shrink-0"
+            >
+              全站检索
+            </button>
+          </form>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <a
+              href="/ranking/"
+              class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#B49A6A] hover:bg-[#D7BF91] text-[#102D25] font-bold text-sm transition-colors min-h-[44px]"
+            >
+              查看机场排行榜 →
+            </a>
+            <a
+              href="/recommend/"
+              class="inline-flex items-center justify-center px-4 py-2.5 bg-[#081F19]/80 hover:bg-[#20473B] border border-[#A7B2A1]/40 text-[#F3F0E8] font-semibold text-sm transition-colors min-h-[44px]"
+            >
+              机场推荐指南
+            </a>
+            <a
+              href="/tools/"
+              class="inline-flex items-center justify-center px-3 py-2 text-sm font-semibold text-[#D7BF91] hover:text-white underline underline-offset-4 min-h-[44px]"
+            >
+              套餐费用计算
+            </a>
+          </div>
+
+          <!-- 动态统计（严禁写死数字） -->
+          <div class="pt-4 border-t border-[#B49A6A]/25 grid grid-cols-4 gap-3 text-center sm:text-left">
+            <a href="/brands/" class="group">
+              <div class="font-mono-num text-2xl sm:text-3xl font-extrabold text-[#F3F0E8] group-hover:text-[#D7BF91]">{dbStats.totalBrands}</div>
+              <div class="text-[11px] text-[#A7B2A1]">真实品牌</div>
+            </a>
+            <a href="/airport-prices/" class="group border-l border-[#B49A6A]/25 pl-3">
+              <div class="font-mono-num text-2xl sm:text-3xl font-extrabold text-[#D7BF91]">{dbStats.totalPackages}</div>
+              <div class="text-[11px] text-[#A7B2A1]">在售套餐</div>
+            </a>
+            <a href="/knowledge/" class="group border-l border-[#B49A6A]/25 pl-3">
+              <div class="font-mono-num text-2xl sm:text-3xl font-extrabold text-[#F3F0E8] group-hover:text-[#D7BF91]">{allKnowledge.length}</div>
+              <div class="text-[11px] text-[#A7B2A1]">研究文章</div>
+            </a>
+            <a href="/tools/" class="group border-l border-[#B49A6A]/25 pl-3">
+              <div class="font-mono-num text-2xl sm:text-3xl font-extrabold text-[#D7BF91]">{toolCount}</div>
+              <div class="text-[11px] text-[#A7B2A1]">计算工具</div>
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 min-w-0">
+          <SpatialGeoLab />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02｜六大重点品牌推荐（前两名双旗舰展陈 + 后四家横向账本） -->
+  <section id="top6-ranking" class="pearl-paper pt-12 sm:pt-14 pb-10 border-b border-[#D9D3C4]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 mb-7 border-b border-[#B49A6A]/45">
+        <div class="flex items-baseline gap-4">
+          <span class="font-serif-display text-4xl sm:text-5xl font-extrabold text-[#B64B3E] leading-none">02</span>
+          <div>
+            <span class="font-mono-num text-[11px] font-bold uppercase tracking-[0.18em] text-[#102D25]">TOP 01–06 // 固定推荐顺位</span>
+            <h2 class="font-serif-display text-2xl sm:text-3xl font-bold text-[#252923] mt-0.5">六大重点品牌推荐与套餐账目</h2>
+          </div>
+        </div>
+        <p class="text-xs text-[#585D54] max-w-md">
+          前六名按编辑固定推荐顺位陈列，不将推荐排序包装为跑分测速结果；所有价格与单 GB 成本均由 <code>pricing.ts</code> 统一核算。
+        </p>
+      </div>
+
+      <!-- 双旗舰席位：01 快狸 & 02 极连云 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+        {flagshipTwo.map((brand, idx) => {
+          const isFirst = idx === 0;
+          const entryPkg = brand.packages[0];
+          const cost = entryPkg ? calcPackageCost(entryPkg) : null;
+          return (
+            <article class={`lg:col-span-6 p-6 sm:p-7 flex flex-col justify-between relative ${isFirst ? 'exhibit-plaque-dark text-[#F3F0E8]' : 'exhibit-plaque-light text-[#252923]'}`}>
+              <span aria-hidden="true" class={`absolute top-0 left-0 right-0 h-[2px] ${isFirst ? 'bg-gradient-to-r from-[#D7BF91] via-[#B64B3E] to-transparent' : 'bg-gradient-to-r from-[#102D25] via-[#B49A6A] to-transparent'}`}></span>
+              <div>
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-3.5">
+                    <span class={`font-serif-display text-4xl font-extrabold leading-none ${isFirst ? 'text-[#D7BF91]' : 'text-[#B64B3E]'}`}>0{brand.rank}</span>
+                    <BrandEmblem slug={brand.slug} size={40} />
+                    <div>
+                      <h3 class="font-serif-display text-2xl font-bold">
+                        <a href={`/brands/${brand.slug}/`} class={isFirst ? 'hover:text-[#D7BF91]' : 'hover:text-[#102D25]'}>{brand.name}</a>
+                      </h3>
+                      <span class={`font-mono-num text-[11px] ${isFirst ? 'text-[#A7B2A1]' : 'text-[#585D54]'}`}>{brand.lineTypes[0] ?? '主流线路'}</span>
+                    </div>
+                  </div>
+                  {brand.couponCode && (
+                    <button
+                      type="button"
+                      data-copy-coupon={brand.couponCode}
+                      class={`copy-coupon-btn font-mono-num text-[11px] font-bold px-2.5 py-1 cursor-pointer transition-colors ${isFirst ? 'border border-[#D7BF91]/60 text-[#D7BF91] hover:bg-[#D7BF91] hover:text-[#102D25]' : 'border border-[#B64B3E]/50 text-[#B64B3E] hover:bg-[#B64B3E] hover:text-white'}`}
+                      title="点击复制优惠码"
+                    >
+                      复制码: {brand.couponCode}
+                    </button>
+                  )}
+                </div>
+
+                <p class={`text-sm mt-3.5 leading-relaxed ${isFirst ? 'text-[#A7B2A1]' : 'text-[#585D54]'}`}>{brand.tagline}</p>
+
+                <div class={`mt-5 pt-4 grid grid-cols-3 gap-3 border-t ${isFirst ? 'border-[#B49A6A]/25' : 'border-[#D9D3C4]'}`}>
+                  <div>
+                    <div class={`text-[11px] ${isFirst ? 'text-[#A7B2A1]' : 'text-[#585D54]'}`}>入门价格</div>
+                    <div class={`font-mono-num text-lg font-bold mt-0.5 ${isFirst ? 'text-[#D7BF91]' : 'text-[#102D25]'}`}>
+                      {formatPriceLabel(brand.monthlyEntryPrice, '月付')}
+                    </div>
+                  </div>
+                  <div>
+                    <div class={`text-[11px] ${isFirst ? 'text-[#A7B2A1]' : 'text-[#585D54]'}`}>套餐流量</div>
+                    <div class="font-mono-num text-lg font-bold mt-0.5">{formatTraffic(brand.monthlyEntryTrafficGb)}</div>
+                  </div>
+                  <div>
+                    <div class={`text-[11px] ${isFirst ? 'text-[#A7B2A1]' : 'text-[#585D54]'}`}>每 GB 参考</div>
+                    <div class="font-mono-num text-base font-bold mt-0.5">{formatUnitPrice(cost?.originalUnitCost ?? null)}</div>
+                    {cost?.discountedUnitCost && (
+                      <div class="font-mono-num text-[11px] text-[#B64B3E]">折后 {formatUnitPrice(cost.discountedUnitCost)}</div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-5 pt-4 border-t border-[#B49A6A]/20 flex flex-wrap items-center gap-2 text-xs">
+                <a href={`/brands/${brand.slug}/`} class={`px-3 py-2 border font-semibold min-h-[40px] flex items-center ${isFirst ? 'border-[#B49A6A]/45 text-[#F3F0E8] hover:border-[#D7BF91]' : 'border-[#D9D3C4] text-[#252923] hover:border-[#102D25]'}`}>
+                  详细档案
+                </a>
+                <a href={`/airport-reviews/#${brand.slug}`} class={`px-3 py-2 border font-semibold min-h-[40px] flex items-center ${isFirst ? 'border-[#B49A6A]/45 text-[#A7B2A1] hover:text-white' : 'border-[#D9D3C4] text-[#585D54] hover:text-[#102D25]'}`}>
+                  深度评测
+                </a>
+                <a href={`/tools/?compare=${brand.slug}#compare`} class={`px-3 py-2 border font-semibold min-h-[40px] flex items-center ${isFirst ? 'border-[#B49A6A]/45 text-[#A7B2A1] hover:text-white' : 'border-[#D9D3C4] text-[#585D54] hover:text-[#102D25]'}`}>
+                  加入比较
+                </a>
+                <a href={brand.affUrl} target="_blank" rel="sponsored noopener noreferrer" class={`ml-auto px-4 py-2 font-bold min-h-[40px] flex items-center ${isFirst ? 'bg-[#B49A6A] hover:bg-[#D7BF91] text-[#102D25]' : 'bg-[#102D25] hover:bg-[#081F19] text-[#F3F0E8]'}`}>
+                  官网入口 →
+                </a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <!-- 03–06 差异化横向账本条 -->
+      <div class="bg-white border border-[#D9D3C4] divide-y divide-[#E9E4D8]">
+        {curatedFour.map((brand) => {
+          const entryPkg = brand.packages[0];
+          const cost = entryPkg ? calcPackageCost(entryPkg) : null;
+          return (
+            <div class="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center hover:bg-[#FCFAF5] transition-colors">
+              <div class="lg:col-span-5 flex items-center gap-3.5 min-w-0">
+                <span class="font-serif-display text-2xl font-extrabold text-[#B64B3E] w-8 shrink-0">0{brand.rank}</span>
+                <BrandEmblem slug={brand.slug} size={34} />
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h3 class="font-serif-display text-lg font-bold text-[#252923]">
+                      <a href={`/brands/${brand.slug}/`} class="hover:text-[#102D25]">{brand.name}</a>
+                    </h3>
+                    {brand.couponCode && (
+                      <button type="button" data-copy-coupon={brand.couponCode} class="copy-coupon-btn font-mono-num text-[10px] font-bold px-1.5 py-0.5 border border-[#B64B3E]/40 text-[#B64B3E] hover:bg-[#B64B3E] hover:text-white cursor-pointer">
+                        码 {brand.couponCode}
+                      </button>
+                    )}
+                  </div>
+                  <p class="text-xs text-[#585D54] truncate mt-0.5">{brand.tagline}</p>
+                </div>
+              </div>
+
+              <div class="lg:col-span-3 grid grid-cols-3 gap-2 font-mono-num text-xs">
+                <div>
+                  <div class="text-[#585D54] text-[10px]">入门价格</div>
+                  <div class="font-bold text-[#102D25]">{formatPriceLabel(brand.monthlyEntryPrice, '月付')}</div>
+                </div>
+                <div>
+                  <div class="text-[#585D54] text-[10px]">套餐流量</div>
+                  <div class="font-bold text-[#252923]">{formatTraffic(brand.monthlyEntryTrafficGb)}</div>
+                </div>
+                <div>
+                  <div class="text-[#585D54] text-[10px]">每 GB 成本</div>
+                  <div class="font-bold text-[#252923]">{formatUnitPrice(cost?.originalUnitCost ?? null)}</div>
+                </div>
+              </div>
+
+              <div class="lg:col-span-4 flex flex-wrap items-center lg:justify-end gap-2 text-xs">
+                <a href={`/brands/${brand.slug}/`} class="px-2.5 py-1.5 border border-[#D9D3C4] hover:border-[#102D25] font-semibold text-[#252923]">详细档案</a>
+                <a href={`/airport-reviews/#${brand.slug}`} class="px-2.5 py-1.5 border border-[#D9D3C4] hover:border-[#102D25] text-[#585D54]">评测</a>
+                <a href={`/tools/?compare=${brand.slug}#compare`} class="px-2.5 py-1.5 border border-[#D9D3C4] hover:border-[#102D25] text-[#585D54]">对比</a>
+                <a href={brand.affUrl} target="_blank" rel="sponsored noopener noreferrer" class="px-3.5 py-1.5 bg-[#102D25] hover:bg-[#081F19] text-[#F3F0E8] font-semibold">官网 →</a>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- 03｜快狸独立旗舰研究专题（石材深色研究专栏） -->
+  <section class="stone-exhibition text-[#F3F0E8] py-12 border-b border-[#B49A6A]/35">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-5 space-y-4">
+          <div class="flex items-center gap-3">
+            <BrandEmblem slug="kuaili" size={44} />
+            <div>
+              <span class="font-mono-num text-[11px] font-bold tracking-[0.18em] text-[#D7BF91] uppercase">03 // FLAGSHIP MONOGRAPH</span>
+              <h2 class="font-serif-display text-2xl sm:text-3xl font-bold text-[#F3F0E8]">快狸独立旗舰研究专题</h2>
+            </div>
+          </div>
+          <p class="text-sm text-[#A7B2A1] leading-relaxed">
+            快狸（Rank 01）覆盖 IEPL/IPLC 专线、VLESS 协议与不限设备并发。依据最新核销口径，已下架 ¥15 月狸，当前月付入口为小狸基础版 ¥22/月（150GB，8 折码 <code>kl888</code> 折后 ¥17.60/月），同时涵盖森狸年付（¥120/年）与狸王永久 IPLC（¥99/100GB）。
+          </p>
+          <div class="flex flex-wrap gap-3 pt-1">
+            <a href="/brands/kuaili/" class="px-4 py-2.5 bg-[#B49A6A] hover:bg-[#D7BF91] text-[#102D25] font-bold text-xs">查看快狸完整档案 →</a>
+            <a href={kuaili.affUrl} target="_blank" rel="sponsored noopener noreferrer" class="px-4 py-2.5 border border-[#B49A6A]/50 text-[#F3F0E8] hover:border-[#D7BF91] text-xs font-semibold">直达官网入口</a>
+          </div>
+        </div>
+        <div class="lg:col-span-7 overflow-x-auto bg-[#081F19]/80 border border-[#B49A6A]/30">
+          <table class="w-full text-left text-xs">
+            <thead class="border-b border-[#B49A6A]/30 text-[#D7BF91] font-mono-num">
+              <tr>
+                <th class="p-3">套餐名称</th>
+                <th class="p-3">周期</th>
+                <th class="p-3">原价 / 折后</th>
+                <th class="p-3">流量额度</th>
+                <th class="p-3">每 GB 成本</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#B49A6A]/15 font-mono-num">
+              {kuaili.packages.slice(0, 6).map((pkg) => {
+                const c = calcPackageCost(pkg);
+                return (
+                  <tr>
+                    <td class="p-3 font-sans font-semibold text-[#F3F0E8]">{pkg.name}</td>
+                    <td class="p-3 text-[#A7B2A1]">{pkg.billingCycle}</td>
+                    <td class="p-3 text-[#D7BF91]">
+                      ¥{pkg.price}{pkg.discountedPrice ? ` / ¥${pkg.discountedPrice}` : ''}
+                    </td>
+                    <td class="p-3">{formatTraffic(pkg.trafficGb)}</td>
+                    <td class="p-3">{formatUnitPrice(c.originalUnitCost)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04｜30 家品牌排行榜摘要 & 05｜套餐价格研究中心 -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-12">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <!-- 04 榜单前十摘要表 -->
+      <div class="lg:col-span-7 bg-white border border-[#D9D3C4] p-6">
+        <div class="flex items-center justify-between pb-4 mb-4 border-b border-[#D9D3C4]">
+          <div>
+            <span class="font-mono-num text-[11px] font-bold text-[#B64B3E] uppercase">04 // RANKING DIGEST</span>
+            <h2 class="font-serif-display text-xl font-bold text-[#252923]">30 家品牌排行榜摘要（前 10 席）</h2>
+          </div>
+          <a href="/ranking/" class="text-xs font-semibold text-[#102D25] hover:text-[#B64B3E]">完整 30 家 →</a>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-[#F3F0E8] text-[#585D54] font-mono-num">
+              <tr>
+                <th class="p-2.5">顺位</th>
+                <th class="p-2.5">品牌</th>
+                <th class="p-2.5">月付入门</th>
+                <th class="p-2.5">月度流量</th>
+                <th class="p-2.5">优惠码</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#EAE5D9]">
+              {topTenBrands.map((b) => (
+                <tr class="hover:bg-[#FCFAF5]">
+                  <td class="p-2.5 font-mono-num font-bold text-[#B64B3E]">{String(b.rank).padStart(2, '0')}</td>
+                  <td class="p-2.5 font-bold"><a href={`/brands/${b.slug}/`} class="text-[#252923] hover:text-[#102D25]">{b.name}</a></td>
+                  <td class="p-2.5 font-mono-num text-[#102D25] font-semibold">{formatPriceLabel(b.monthlyEntryPrice, '月付')}</td>
+                  <td class="p-2.5 font-mono-num">{formatTraffic(b.monthlyEntryTrafficGb)}</td>
+                  <td class="p-2.5 font-mono-num text-[#B64B3E]">{b.couponCode ?? '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 05 套餐价格研究中心 & 06 周期比较 -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="bg-[#FCFAF5] border border-[#D9D3C4] p-6">
+          <span class="font-mono-num text-[11px] font-bold text-[#102D25] uppercase">05 // PRICING RESEARCH CENTER</span>
+          <h2 class="font-serif-display text-xl font-bold text-[#252923] mt-1">套餐价格研究中心</h2>
+          <div class="grid grid-cols-2 gap-3 mt-4 text-xs font-mono-num">
+            <div class="bg-white border border-[#D9D3C4] p-3">
+              <div class="text-[#585D54]">月付最低 / 中位数</div>
+              <div class="text-base font-bold text-[#102D25] mt-0.5">¥{dbStats.monthlyMinPrice} / ¥{dbStats.monthlyMedianPrice}</div>
+            </div>
+            <div class="bg-white border border-[#D9D3C4] p-3">
+              <div class="text-[#585D54]">单 GB 最低 / 中位数</div>
+              <div class="text-base font-bold text-[#B64B3E] mt-0.5">¥{dbStats.monthlyUnitMin?.toFixed(3)} / ¥{dbStats.monthlyUnitMedian?.toFixed(3)}</div>
+            </div>
+          </div>
+          <div class="mt-4 flex flex-wrap gap-2 text-xs">
+            <a href="/airport-prices/" class="px-3 py-1.5 bg-[#102D25] text-[#F3F0E8] font-semibold">全量价格库</a>
+            <a href="/annual-plans/" class="px-3 py-1.5 bg-white border border-[#D9D3C4] hover:border-[#102D25]">年付专题</a>
+            <a href="/one-time-plans/" class="px-3 py-1.5 bg-white border border-[#D9D3C4] hover:border-[#102D25]">一次性专题</a>
+            <a href="/coupons/" class="px-3 py-1.5 bg-white border border-[#D9D3C4] hover:border-[#102D25]">优惠码库</a>
+          </div>
+        </div>
+
+        <div class="bg-white border border-[#D9D3C4] p-6">
+          <span class="font-mono-num text-[11px] font-bold text-[#B64B3E] uppercase">06 // CYCLE COMPARISON</span>
+          <h2 class="font-serif-display text-lg font-bold text-[#252923] mt-1">月付、年付、一次性费用结构</h2>
+          <ul class="mt-3 space-y-2 text-xs text-[#585D54]">
+            <li class="flex justify-between border-b border-[#EAE5D9] pb-1.5"><span>月付方案（{dbStats.monthlyPackagesCount} 档）</span><strong class="text-[#252923]">低试错 · 随时止损</strong></li>
+            <li class="flex justify-between border-b border-[#EAE5D9] pb-1.5"><span>年付方案（{dbStats.annualPackagesCount} 档）</span><strong class="text-[#102D25]">¥89–¥120/年 · 长周期摊薄</strong></li>
+            <li class="flex justify-between"><span>一次性不限时（{dbStats.oneTimePackagesCount} 档）</span><strong class="text-[#B64B3E]">¥99–¥399 · 容灾备用</strong></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07｜按预算选择机场 & 08｜按使用场景选择套餐 -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-12">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-6 bg-white border border-[#D9D3C4] p-6">
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-[#D9D3C4]">
+          <div>
+            <span class="font-mono-num text-[11px] font-bold text-[#B64B3E] uppercase">07 // BY BUDGET</span>
+            <h2 class="font-serif-display text-xl font-bold text-[#252923]">按预算选择机场（实时档位计数）</h2>
+          </div>
+          <a href="/budget/" class="text-xs font-semibold text-[#102D25] hover:text-[#B64B3E]">预算指南 →</a>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center font-mono-num">
+          <a href="/cheap-airports/" class="p-3 bg-[#F3F0E8] border border-[#D9D3C4] hover:border-[#102D25]">
+            <div class="text-xs text-[#585D54]">≤ ¥15/月</div>
+            <div class="text-xl font-bold text-[#102D25] mt-1">{dbStats.budgetTiers.under15} 档</div>
+          </a>
+          <a href="/cheap-airports/" class="p-3 bg-[#F3F0E8] border border-[#D9D3C4] hover:border-[#102D25]">
+            <div class="text-xs text-[#585D54]">≤ ¥20/月</div>
+            <div class="text-xl font-bold text-[#102D25] mt-1">{dbStats.budgetTiers.under20} 档</div>
+          </a>
+          <a href="/value-airports/" class="p-3 bg-[#F3F0E8] border border-[#D9D3C4] hover:border-[#102D25]">
+            <div class="text-xs text-[#585D54]">≤ ¥30/月</div>
+            <div class="text-xl font-bold text-[#252923] mt-1">{dbStats.budgetTiers.under30} 档</div>
+          </a>
+          <a href="/airport-prices/" class="p-3 bg-[#F3F0E8] border border-[#D9D3C4] hover:border-[#102D25]">
+            <div class="text-xs text-[#585D54]">≤ ¥50/月</div>
+            <div class="text-xl font-bold text-[#252923] mt-1">{dbStats.budgetTiers.under50} 档</div>
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 bg-white border border-[#D9D3C4] p-6">
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-[#D9D3C4]">
+          <div>
+            <span class="font-mono-num text-[11px] font-bold text-[#102D25] uppercase">08 // BY SCENARIO</span>
+            <h2 class="font-serif-display text-xl font-bold text-[#252923]">按使用场景选择套餐</h2>
+          </div>
+          <a href="/recommend/" class="text-xs font-semibold text-[#102D25] hover:text-[#B64B3E]">选型指南 →</a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <a href="/stable-airports/" class="p-3 bg-[#FCFAF5] border border-[#D9D3C4] hover:border-[#102D25]">
+            <div class="font-bold text-[#102D25]">AI 工具与远程办公</div>
+            <p class="text-[#585D54] mt-1">侧重专线低丢包与固定日本/美国节点。</p>
+          </a>
+          <a href="/value-airports/" class="p-3 bg-[#FCFAF5] border border-[#D9D3C4] hover:border-[#102D25]">
+            <div class="font-bold text-[#252923]">1080P/4K 影音串流</div>
+            <p class="text-[#585D54] mt-1">优先全 1x 倍率与低单 GB 成本套餐。</p>
+          </a>
+          <a href="/one-time-plans/" class="p-3 bg-[#FCFAF5] border border-[#D9D3C4] hover:border-[#102D25]">
+            <div class="font-bold text-[#B64B3E]">低频应急与容灾备用</div>
+            <p class="text-[#585D54] mt-1">一次性不限时包避免月底流量清零。</p>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09｜品牌横向深度比较 & 10｜独立品牌评测精选 -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-12">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-6 bg-[#FCFAF5] border border-[#D9D3C4] p-6">
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-[#D9D3C4]">
+          <div>
+            <span class="font-mono-num text-[11px] font-bold text-[#B64B3E] uppercase">09 // HORIZONTAL COMPARISONS</span>
+            <h2 class="font-serif-display text-xl font-bold text-[#252923]">单 GB 成本前五与横向比较</h2>
+          </div>
+          <a href="/comparisons/" class="text-xs font-semibold text-[#102D25] hover:text-[#B64B3E]">对比专题 →</a>
+        </div>
+        <div class="space-y-2.5 text-xs">
+          {monthlySorted.map(({ brand, unit }, i) => (
+            <div class="flex items-center gap-3">
+              <span class="font-mono-num w-5 text-[#B64B3E] font-bold">{i + 1}.</span>
+              <a href={`/brands/${brand.slug}/`} class="w-20 font-bold text-[#252923] hover:text-[#102D25] truncate">{brand.name}</a>
+              <div class="flex-1 bg-[#E9E4D8] h-2.5 overflow-hidden">
+                <div class="bg-[#102D25] h-full" style={`width: ${Math.min(100, Math.round((unit / 0.25) * 100))}%`}></div>
+              </div>
+              <span class="font-mono-num font-bold text-[#102D25] w-20 text-right">¥{unit.toFixed(3)}/GB</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 bg-white border border-[#D9D3C4] p-6">
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-[#D9D3C4]">
+          <div>
+            <span class="font-mono-num text-[11px] font-bold text-[#102D25] uppercase">10 // INDEPENDENT REVIEWS</span>
+            <h2 class="font-serif-display text-xl font-bold text-[#252923]">独立品牌评测精选</h2>
+          </div>
+          <a href="/airport-reviews/" class="text-xs font-semibold text-[#102D25] hover:text-[#B64B3E]">全部评测 →</a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          {TOP_SIX_BRANDS.slice(0, 4).map((b) => (
+            <a href={`/brands/${b.slug}/`} class="p-3 border border-[#D9D3C4] hover:border-[#B49A6A] flex items-center gap-3">
+              <BrandEmblem slug={b.slug} size={30} />
+              <div class="min-w-0">
+                <div class="font-bold text-[#252923]">{b.name} 深度评测</div>
+                <div class="text-[#585D54] truncate mt-0.5">{formatPriceLabel(b.monthlyEntryPrice, '月付')} · {formatTraffic(b.monthlyEntryTrafficGb)}</div>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11｜网络线路技术研究 & 12｜客户端指南 & 13｜稳定性排查 -->
+  <section class="parchment-panel border-y border-[#D9D3C4] mt-12 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-4 bg-white border border-[#D9D3C4] p-6">
+        <span class="font-mono-num text-[11px] font-bold text-[#102D25] uppercase">11 // NETWORK TECH</span>
+        <h2 class="font-serif-display text-lg font-bold text-[#252923] mt-1 mb-3">网络线路技术研究</h2>
+        <ul class="space-y-2 text-xs">
+          <li><a href="/knowledge/iplc-vs-iepl/" class="text-[#252923] hover:text-[#B64B3E] font-medium">→ IPLC 与 IEPL 专线传输原理区别</a></li>
+          <li><a href="/knowledge/bgp-transit-vs-direct/" class="text-[#252923] hover:text-[#B64B3E] font-medium">→ BGP 多线中转与直连路由解析</a></li>
+          <li><a href="/knowledge/vless-reality-hysteria2-protocols/" class="text-[#252923] hover:text-[#B64B3E] font-medium">→ VLESS、Trojan 与 Hysteria2 协议对比</a></li>
+          <li><a href="/dictionary/" class="text-[#102D25] font-bold hover:underline">→ 查阅 40 个网络研究术语词典</a></li>
+        </ul>
+      </div>
+
+      <div class="lg:col-span-4 bg-white border border-[#D9D3C4] p-6">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <span class="font-mono-num text-[11px] font-bold text-[#B64B3E] uppercase">12 // CLIENT GUIDES</span>
+            <h2 class="font-serif-display text-lg font-bold text-[#252923] mt-1">客户端与设备指南</h2>
+          </div>
+          <a href="/clients/" class="text-xs font-semibold text-[#102D25]">全部 9 款 →</a>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-xs">
+          {CLIENTS.map((c) => (
+            <a href={`/clients/${c.slug}/`} class="p-2 bg-[#F3F0E8] border border-[#D9D3C4] hover:border-[#102D25] text-center font-semibold text-[#252923] truncate">
+              {c.name}
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div class="lg:col-span-4 bg-white border border-[#D9D3C4] p-6">
+        <span class="font-mono-num text-[11px] font-bold text-[#102D25] uppercase">13 // STABILITY & TROUBLESHOOTING</span>
+        <h2 class="font-serif-display text-lg font-bold text-[#252923] mt-1 mb-3">网络稳定性与故障排查</h2>
+        <ul class="space-y-2 text-xs">
+          <li><a href="/knowledge/peak-hours-performance/" class="text-[#252923] hover:text-[#B64B3E] font-medium">→ 晚高峰 20:00–23:00 拥塞排查与三日观测</a></li>
+          <li><a href="/knowledge/subscription-import-troubleshooting/" class="text-[#252923] hover:text-[#B64B3E] font-medium">→ 订阅更新失败与节点全红超时排查</a></li>
+          <li><a href="/knowledge/tun-vs-system-proxy/" class="text-[#252923] hover:text-[#B64B3E] font-medium">→ Clash Verge Rev TUN 模式与系统代理配置</a></li>
+          <li><a href="/knowledge/dns-leak-and-routing-rules/" class="text-[#252923] hover:text-[#B64B3E] font-medium">→ 规则分流与 DNS 泄漏自检指南</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14｜计算工具中心 -->
+  <section class="stage-midnight border-b border-[#B49A6A]/40 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 text-[#F3F0E8]">
+        <div>
+          <span class="font-mono-num text-[11px] font-bold uppercase tracking-[0.2em] text-[#D7BF91]">14 // COMPUTATION HUB</span>
+          <h2 class="font-serif-display text-2xl sm:text-3xl font-bold mt-1">计算工具中心（共 {toolCount} 款独立工具）</h2>
+        </div>
+        <a href="/tools/" class="text-sm font-semibold text-[#D7BF91] hover:text-white">进入 12 款独立工具台 →</a>
+      </div>
+      <DecisionTools compact={true} />
+    </div>
+  </section>
+
+  <!-- 15｜最新深度文章及资料更新 & 16｜常见问题 & 17｜推荐方法与数据来源 -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-12 space-y-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7 bg-white border border-[#D9D3C4] p-6">
+        <div class="flex items-center justify-between pb-3 mb-4 border-b border-[#D9D3C4]">
+          <div>
+            <span class="font-mono-num text-[11px] font-bold text-[#B64B3E] uppercase">15 // UPDATES & MONOGRAPHS</span>
+            <h2 class="font-serif-display text-xl font-bold text-[#252923]">最新深度文章及资料更新</h2>
+          </div>
+          <a href="/knowledge/" class="text-xs font-semibold text-[#102D25]">全部 {allKnowledge.length} 篇 →</a>
+        </div>
+        <ul class="divide-y divide-[#EAE5D9] text-xs">
+          {allKnowledge.slice(0, 6).map((item) => (
+            <li class="py-2.5 flex items-center justify-between gap-3">
+              <a href={`/knowledge/${item.id}/`} class="font-semibold text-[#252923] hover:text-[#B64B3E] truncate">{item.data.title}</a>
+              <span class="font-mono-num text-[#585D54] shrink-0">{item.data.updatedAt}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="lg:col-span-5 bg-[#FCFAF5] border border-[#D9D3C4] p-6">
+        <span class="font-mono-num text-[11px] font-bold text-[#102D25] uppercase">17 // METHODOLOGY & SOURCES</span>
+        <h2 class="font-serif-display text-xl font-bold text-[#252923] mt-1">推荐方法与数据来源</h2>
+        <p class="text-xs text-[#585D54] mt-3 leading-relaxed">
+          所有品牌数据统一出自 <code>src/data/brands.ts</code> 与 <code>src/utils/pricing.ts</code>，仅呈现已核对的套餐标价、流量额度与计费周期；未知参数以“暂未公布”和长横线标示，不将商业顺位包装为客观跑分。
+        </p>
+        <div class="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
+          <a href="/methodology/" class="px-3 py-1.5 bg-[#102D25] text-[#F3F0E8]">评测方法论</a>
+          <a href="/price-history/" class="px-3 py-1.5 bg-white border border-[#D9D3C4] text-[#252923]">价格变动记录</a>
+          <a href="/changelog/" class="px-3 py-1.5 bg-white border border-[#D9D3C4] text-[#252923]">资料更新记录</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 16｜常见问题及购买前核对事项 -->
+    <div class="bg-white border border-[#D9D3C4] p-6 sm:p-8">
+      <div class="flex items-center justify-between pb-4 mb-5 border-b border-[#D9D3C4]">
+        <div>
+          <span class="font-mono-num text-[11px] font-bold text-[#B64B3E] uppercase">16 // PRE-PURCHASE FAQ</span>
+          <h2 class="font-serif-display text-2xl font-bold text-[#252923]">常见问题及购买前核对事项</h2>
+        </div>
+        <a href="/tools/#checklist" class="text-xs font-semibold text-[#102D25] hover:text-[#B64B3E]">8 项购前清单 →</a>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {homeFaqs.map((f) => (
+          <div class="bg-[#F3F0E8] p-4 border border-[#D9D3C4]">
+            <h3 class="text-sm font-serif-display font-bold text-[#252923]">{f.q}</h3>
+            <p class="text-xs text-[#585D54] mt-2 leading-relaxed">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 18｜三栏式页脚由 BaseLayout.astro 统一承载 -->
+  <script is:inline>
+    document.querySelectorAll('.copy-coupon-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const code = btn.getAttribute('data-copy-coupon');
+        if (!code) return;
+        navigator.clipboard?.writeText(code).then(function () {
+          const orig = btn.textContent;
+          btn.textContent = '已复制: ' + code;
+          setTimeout(function () { btn.textContent = orig; }, 1600);
+        });
+      });
+    });
+  </script>
+</BaseLayout>

@@ -1,0 +1,25 @@
+{
+  "name": "jichanghang.cc",
+  "version": "1.0.0",
+  "description": "机场夯（jichanghang.cc）— 2026–2027 中文机场推荐、排行榜、品牌评测与套餐价格数据库",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && npx pagefind --site dist",
+    "build:preview": "PUBLIC_INDEXABLE=false astro build && npx pagefind --site dist",
+    "build:prod": "PUBLIC_INDEXABLE=true astro build && npx pagefind --site dist",
+    "preview": "astro preview",
+    "check": "astro check && tsc --noEmit",
+    "indexnow": "node scripts/submit-indexnow.mjs"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.3.13",
+    "@astrojs/rss": "^4.0.15",
+    "@astrojs/sitemap": "^3.7.0",
+    "@tailwindcss/vite": "^4.1.18",
+    "astro": "^5.16.11",
+    "pagefind": "^1.4.0",
+    "tailwindcss": "^4.1.18",
+    "typescript": "^5.9.3"
+  }
+}

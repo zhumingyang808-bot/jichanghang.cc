@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { BRANDS } from '../data/brands';
+import { BRAND_EDITORIAL_META } from '../data/brandEditorial';
+import { SITE_CONFIG } from '../data/site';
+
+const records = BRANDS.flatMap((b) => {
+  const meta = BRAND_EDITORIAL_META[b.slug];
+  if (!meta) return [];
+  return meta.priceHistory.map((h) => ({ brand: b, date: h.date, note: h.note }));
+});
+---
+
+<BaseLayout
+  title="机场套餐价格变动记录：真实核验时间轴 | 机场夯"
+  description="记录机场夯数据库 30 家品牌自首次真实采集以来的套餐价格、流量额度与下架核销历史，禁止倒推或虚构未采集日期的历史价格。"
+  canonicalPath="/price-history/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '套餐价格数据库', url: '/airport-prices/' },
+    { name: '价格变动记录', url: '/price-history/' },
+  ]}
+>
+  <section class="stage-midnight text-[#F3F0E8] py-10 border-b border-[#B49A6A]/35">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-3">
+      <span class="font-mono-num text-xs font-bold text-[#D7BF91] uppercase tracking-widest">PRICE HISTORY // 真实采集记录</span>
+      <h1 class="font-serif-display text-3xl sm:text-4xl font-extrabold">机场套餐价格变动记录与核验时间轴</h1>
+      <p class="text-sm sm:text-base text-[#A7B2A1] max-w-3xl">
+        本记录自 2026-12-16 首次建库起真实留痕，仅保存实际核验到的上架、补齐与下架变更（最近核验：{SITE_CONFIG.updatedAt}），严禁倒推或虚构早期历史价格。
+      </p>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+    <div class="bg-[#FCFAF5] border-l-4 border-[#B64B3E] p-5 text-sm text-[#252923]">
+      <strong>2026-12-17 重要校准记录：</strong>
+      <ul class="list-disc pl-5 mt-2 space-y-1 text-[#585D54]">
+        <li><strong>快狸（kuaili）</strong>：核销已下架的 ¥15 月狸套餐，当前在售月付入口统一为「小狸基础版 ¥22/月（150GB，¥0.147/GB）」；同时明确优惠码 <code>kl888</code> 不直接套用至一次性狸王系列。</li>
+        <li><strong>暮光加速（muguang）</strong>：补齐基础套餐（¥20/月 120GB）、标准套餐（¥40/月 240GB）及年付轻量套餐（¥109/年，70GB/每30天，1倍倍率，IPLC 线路）。</li>
+      </ul>
+    </div>
+
+    <div class="bg-white border border-[#D9D3C4] divide-y divide-[#EAE5D9]">
+      {records.map((r) => (
+        <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
+          <div class="flex items-center gap-3">
+            <span class="font-mono-num text-xs font-bold px-2 py-0.5 bg-[#EAE5D9] text-[#102D25]">{r.date}</span>
+            <a href={`/brands/${r.brand.slug}/`} class="font-bold text-[#252923] hover:text-[#B64B3E]">{r.brand.name}</a>
+          </div>
+          <p class="text-xs text-[#585D54] sm:text-right">{r.note}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

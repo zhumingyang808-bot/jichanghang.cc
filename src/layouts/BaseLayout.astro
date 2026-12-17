@@ -1,0 +1,393 @@
+---
+import '../styles/global.css';
+import { SITE_CONFIG, NAV_ITEMS } from '../data/site';
+
+interface BreadcrumbItem {
+  name: string;
+  url: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  noindex?: boolean;
+  ogType?: 'website' | 'article';
+  breadcrumbs?: BreadcrumbItem[];
+  schemas?: Record<string, unknown>[];
+  pagefindIgnore?: boolean;
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  noindex = false,
+  ogType = 'website',
+  breadcrumbs = [],
+  schemas = [],
+  pagefindIgnore = false,
+} = Astro.props;
+
+const normalizedPath = canonicalPath.endsWith('/') || canonicalPath.includes('.') ? canonicalPath : `${canonicalPath}/`;
+const canonicalUrl = new URL(normalizedPath, SITE_CONFIG.url).toString();
+const allowIndex = SITE_CONFIG.isIndexable && !noindex;
+const robotsContent = allowIndex ? 'index, follow' : 'noindex, nofollow';
+
+const orgSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  '@id': `${SITE_CONFIG.url}/#organization`,
+  name: SITE_CONFIG.name,
+  alternateName: SITE_CONFIG.englishName,
+  url: SITE_CONFIG.url,
+  description: SITE_CONFIG.description,
+};
+
+const webSiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${SITE_CONFIG.url}/#website`,
+  url: SITE_CONFIG.url,
+  name: SITE_CONFIG.name,
+  publisher: { '@id': `${SITE_CONFIG.url}/#organization` },
+  inLanguage: 'zh-CN',
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: `${SITE_CONFIG.url}/search/?q={search_term_string}`,
+    'query-input': 'required name=search_term_string',
+  },
+};
+
+const breadcrumbSchema =
+  breadcrumbs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbs.map((b, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: b.name,
+          item: new URL(b.url, SITE_CONFIG.url).toString(),
+        })),
+      }
+    : null;
+
+const allSchemas = [orgSchema, webSiteSchema, ...(breadcrumbSchema ? [breadcrumbSchema] : []), ...schemas];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={robotsContent} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE_CONFIG.name} RSS 订阅`} href="/rss.xml" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE_CONFIG.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content="zh_CN" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    {allSchemas.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+  </head>
+  <body class="min-h-screen flex flex-col bg-[#F3F0E8] text-[#252923] pearl-paper">
+    <!-- 顶部午夜祖母绿品牌索引栏 -->
+    <div class="bg-[#0A1E18] border-b border-[#B49A6A]/25 text-xs text-[#A7B2A1]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-8 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5 min-w-0 truncate">
+          <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#B49A6A] shrink-0" aria-hidden="true"></span>
+          <span class="font-mono-num tracking-[0.2em] text-[#B49A6A] font-semibold uppercase hidden sm:inline">FUTURE GEOGRAPHY LAB // VOL.2026</span>
+          <span class="truncate text-[#F3F0E8]/80">机场夯 · 30 家品牌档案与价格账本 · 更新于 {SITE_CONFIG.updatedAt}</span>
+        </div>
+        <div class="flex items-center gap-4 shrink-0">
+          <a href="/methodology/" class="hover:text-[#B49A6A] transition-colors">评测与收录口径</a>
+          <a href="/rss.xml" class="hover:text-[#B49A6A] transition-colors hidden sm:inline">RSS</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 午夜祖母绿建筑级主导航 -->
+    <header class="sticky top-0 z-40 bg-[#102D25]/95 backdrop-blur-md border-b border-[#B49A6A]/30 text-[#F3F0E8]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <a href="/" class="flex items-center gap-3 shrink-0 group">
+          <span class="w-9 h-9 bg-[#0A1E18] text-[#F3F0E8] font-serif-display font-bold text-lg flex items-center justify-center border border-[#B49A6A]/70 group-hover:border-[#B49A6A] group-hover:bg-[#B64B3E] transition-colors">
+            夯
+          </span>
+          <span class="flex flex-col leading-none">
+            <span class="text-lg font-serif-display font-bold tracking-tight text-[#F3F0E8]">机场夯</span>
+            <span class="text-[10px] font-mono-num tracking-[0.18em] text-[#B49A6A] uppercase">jichanghang.cc</span>
+          </span>
+        </a>
+
+        <!-- 桌面端单行导航 -->
+        <nav aria-label="主导航" class="hidden lg:flex items-center gap-1">
+          {NAV_ITEMS.map((item) => (
+            <div class="relative group">
+              <div class="flex items-center">
+                <a
+                  href={item.href}
+                  class="px-3 py-2 text-sm font-medium text-[#F3F0E8]/90 hover:text-[#B49A6A] transition-colors min-h-[44px] flex items-center"
+                >
+                  {item.label}
+                </a>
+                {item.children && (
+                  <button
+                    type="button"
+                    aria-label={`展开 ${item.label} 子菜单`}
+                    aria-expanded="false"
+                    class="p-1.5 -ml-1 text-[#A7B2A1] hover:text-[#B49A6A] rounded nav-dropdown-toggle"
+                  >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+                )}
+              </div>
+              {item.children && (
+                <div class="nav-dropdown-panel hidden group-hover:block group-focus-within:block absolute left-0 top-full pt-1 w-64 z-50">
+                  <div class="bg-[#0A1E18] border border-[#B49A6A]/40 shadow-[0_20px_44px_-12px_rgba(0,0,0,0.55)] p-2 space-y-1">
+                    {item.children.map((child) => (
+                      <a
+                        href={child.href}
+                        class="block px-3 py-2 hover:bg-[#102D25] transition-colors border-l-2 border-transparent hover:border-[#B49A6A]"
+                      >
+                        <div class="text-sm font-semibold text-[#F3F0E8]">{child.label}</div>
+                        <div class="text-xs text-[#A7B2A1] mt-0.5">{child.desc}</div>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <a
+            href="/search/"
+            aria-label="全站搜索"
+            class="inline-flex items-center gap-1.5 px-3 py-2 bg-[#0A1E18]/80 border border-[#B49A6A]/35 text-sm text-[#F3F0E8] hover:border-[#B49A6A] transition-colors min-h-[44px]"
+          >
+            <svg class="w-4 h-4 text-[#B49A6A]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
+            </svg>
+            <span class="hidden sm:inline">检索</span>
+          </a>
+          <a
+            href="/ranking/"
+            class="hidden sm:inline-flex items-center px-4 py-2 bg-[#B49A6A] hover:bg-[#A38959] text-[#102D25] font-bold text-sm transition-colors min-h-[44px]"
+          >
+            排行榜
+          </a>
+          <button
+            id="mobile-menu-open"
+            type="button"
+            aria-label="打开移动导航菜单"
+            aria-expanded="false"
+            aria-controls="mobile-nav-drawer"
+            class="lg:hidden inline-flex items-center justify-center w-11 h-11 border border-[#B49A6A]/45 bg-[#0A1E18] text-[#F3F0E8]"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 移动端折叠导航抽屉 -->
+    <div id="mobile-nav-drawer" class="fixed inset-0 z-50 hidden lg:hidden" role="dialog" aria-modal="true" aria-label="移动导航菜单">
+      <div id="mobile-nav-backdrop" class="fixed inset-0 bg-[#24251F]/55 backdrop-blur-xs"></div>
+      <div class="relative ml-auto w-80 max-w-[85vw] h-full bg-[#F2F0E8] text-[#24251F] border-l border-[#B59B70]/40 flex flex-col overflow-y-auto">
+        <div class="flex items-center justify-between px-4 h-16 border-b border-[#D8D2C5] bg-[#193F32] text-[#F2F0E8]">
+          <span class="font-serif-display font-bold text-base">机场夯 · 典藏目录</span>
+          <button
+            id="mobile-menu-close"
+            type="button"
+            aria-label="关闭移动导航菜单"
+            class="w-11 h-11 inline-flex items-center justify-center border border-[#B59B70]/50 text-[#F2F0E8]"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <div class="p-4 space-y-4">
+          <a href="/search/" class="flex items-center justify-center gap-2 w-full py-2.5 bg-white border border-[#D8D2C5] text-sm font-medium">
+            站内全文检索（品牌 / 教程 / 术语）
+          </a>
+          {NAV_ITEMS.map((item) => (
+            <div class="border-b border-[#D8D2C5] pb-3">
+              <a href={item.href} class="block py-2 text-base font-bold text-[#24251F] hover:text-[#A83D35]">
+                {item.label}
+              </a>
+              {item.children && (
+                <div class="pl-3 mt-1 space-y-1.5">
+                  {item.children.map((c) => (
+                    <a href={c.href} class="block py-1.5 text-sm text-[#5A5B53] hover:text-[#193F32]">
+                      {c.label}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <main class="flex-1 min-w-0 w-full" data-pagefind-body={pagefindIgnore ? undefined : true}>
+      {breadcrumbs.length > 0 && (
+        <nav aria-label="面包屑导航" class="bg-[#E7E2D5]/70 border-b border-[#D8D2C5]">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center flex-wrap gap-1.5 text-xs text-[#5A5B53]">
+            {breadcrumbs.map((b, i) => (
+              <span class="flex items-center gap-1.5">
+                {i > 0 && <span aria-hidden="true" class="text-[#B59B70]">/</span>}
+                {i === breadcrumbs.length - 1 ? (
+                  <span class="text-[#24251F] font-semibold">{b.name}</span>
+                ) : (
+                  <a href={b.url} class="hover:text-[#A83D35] transition-colors">{b.name}</a>
+                )}
+              </span>
+            ))}
+          </div>
+        </nav>
+      )}
+      <slot />
+    </main>
+
+    <!-- 三栏博物馆典藏刊物页脚 -->
+    <footer class="bg-[#E7E2D5] text-[#24251F] border-t-2 border-[#193F32] mt-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div>
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="w-8 h-8 bg-[#193F32] text-[#F2F0E8] border border-[#B59B70]/60 font-serif-display font-bold text-sm flex items-center justify-center">夯</span>
+            <span class="font-serif-display font-bold text-base">机场夯 · jichanghang.cc</span>
+          </div>
+          <p class="text-sm text-[#5A5B53] leading-relaxed">
+            国际艺术博物馆式编辑排版与立体地理图鉴美学的中文机场研究刊物，持续维护 30 家品牌档案、多周期价格账本与客户端配置指南。
+          </p>
+          <div class="mt-4 inline-block stamp-emerald font-mono-num text-[11px] font-bold px-2.5 py-1 uppercase bg-white/70">
+            MUSEUM EDITION // 2026–2027
+          </div>
+        </div>
+
+        <div>
+          <h2 class="text-xs font-mono-num font-bold text-[#A83D35] uppercase tracking-[0.18em] mb-3 pb-1.5 border-b border-[#B59B70]/40">01 // 核心栏目与工具</h2>
+          <ul class="grid grid-cols-2 gap-2 text-sm">
+            <li><a href="/ranking/" class="hover:text-[#A83D35] transition-colors">机场排行榜</a></li>
+            <li><a href="/recommend/" class="hover:text-[#A83D35] transition-colors">机场推荐指南</a></li>
+            <li><a href="/cheap-airports/" class="hover:text-[#A83D35] transition-colors">便宜机场推荐</a></li>
+            <li><a href="/value-airports/" class="hover:text-[#A83D35] transition-colors">高性价比机场</a></li>
+            <li><a href="/stable-airports/" class="hover:text-[#A83D35] transition-colors">稳定专线机场</a></li>
+            <li><a href="/airport-prices/" class="hover:text-[#A83D35] transition-colors">套餐价格对比</a></li>
+            <li><a href="/brands/" class="hover:text-[#A83D35] transition-colors">30 家品牌档案</a></li>
+            <li><a href="/tools/" class="hover:text-[#A83D35] transition-colors">选型计算器</a></li>
+            <li><a href="/clients/" class="hover:text-[#A83D35] transition-colors">客户端教程</a></li>
+            <li><a href="/knowledge/" class="hover:text-[#A83D35] transition-colors">深度知识库</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="text-xs font-mono-num font-bold text-[#193F32] uppercase tracking-[0.18em] mb-3 pb-1.5 border-b border-[#B59B70]/40">02 // 编辑规范与索引</h2>
+          <ul class="grid grid-cols-2 gap-2 text-sm">
+            <li><a href="/about/" class="hover:text-[#A83D35] transition-colors">关于机场夯</a></li>
+            <li><a href="/methodology/" class="hover:text-[#A83D35] transition-colors">评测方法论</a></li>
+            <li><a href="/editorial-policy/" class="hover:text-[#A83D35] transition-colors">编辑规范与纠错</a></li>
+            <li><a href="/changelog/" class="hover:text-[#A83D35] transition-colors">资料更新记录</a></li>
+            <li><a href="/dictionary/" class="hover:text-[#A83D35] transition-colors">40 术语词典</a></li>
+            <li><a href="/sitemap/" class="hover:text-[#A83D35] transition-colors">HTML 网站地图</a></li>
+            <li><a href="/privacy/" class="hover:text-[#A83D35] transition-colors">隐私政策</a></li>
+            <li><a href="/terms/" class="hover:text-[#A83D35] transition-colors">使用条款</a></li>
+            <li><a href="/sitemap-index.xml" class="hover:text-[#A83D35] transition-colors">XML Sitemap</a></li>
+            <li><a href="/rss.xml" class="hover:text-[#A83D35] transition-colors">RSS 订阅源</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-t border-[#D8D2C5] bg-[#193F32] text-[#E7E2D5]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+          <span>© 2026 机场夯 (jichanghang.cc) · 仅供技术研究与合规网络信息参考</span>
+          <span class="text-[#D7BF91]">套餐价格与优惠码以各品牌官网实时结算页面为准</span>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        const openBtn = document.getElementById('mobile-menu-open');
+        const closeBtn = document.getElementById('mobile-menu-close');
+        const backdrop = document.getElementById('mobile-nav-backdrop');
+        const drawer = document.getElementById('mobile-nav-drawer');
+        let lastFocus = null;
+
+        function openDrawer() {
+          if (!drawer) return;
+          lastFocus = document.activeElement;
+          drawer.classList.remove('hidden');
+          document.body.style.overflow = 'hidden';
+          openBtn?.setAttribute('aria-expanded', 'true');
+          closeBtn?.focus();
+        }
+
+        function closeDrawer() {
+          if (!drawer) return;
+          drawer.classList.add('hidden');
+          document.body.style.overflow = '';
+          openBtn?.setAttribute('aria-expanded', 'false');
+          if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+        }
+
+        openBtn?.addEventListener('click', openDrawer);
+        closeBtn?.addEventListener('click', closeDrawer);
+        backdrop?.addEventListener('click', closeDrawer);
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && drawer && !drawer.classList.contains('hidden')) {
+            closeDrawer();
+          }
+        });
+
+        document.querySelectorAll('.nav-dropdown-toggle').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const parent = btn.closest('.group');
+            const panel = parent ? parent.querySelector('.nav-dropdown-panel') : null;
+            if (!panel) return;
+            const isOpen = !panel.classList.contains('hidden');
+            panel.classList.toggle('hidden', isOpen);
+            btn.setAttribute('aria-expanded', String(!isOpen));
+          });
+        });
+
+        document.addEventListener('click', function (e) {
+          const target = e.target.closest('[data-copy-coupon]');
+          if (!target) return;
+          const code = target.getAttribute('data-copy-coupon');
+          if (!code) return;
+          navigator.clipboard?.writeText(code).then(function () {
+            const orig = target.textContent;
+            target.textContent = '已复制: ' + code;
+            target.classList.add('bg-[#244B3B]', 'text-[#F5F3EC]', 'border-[#244B3B]');
+            setTimeout(function () {
+              target.textContent = orig;
+              target.classList.remove('bg-[#244B3B]', 'text-[#F5F3EC]', 'border-[#244B3B]');
+            }, 1800);
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

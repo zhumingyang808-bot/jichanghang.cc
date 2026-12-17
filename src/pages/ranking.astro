@@ -1,0 +1,248 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BotanicalOrnament from '../components/BotanicalOrnament.astro';
+import { BRANDS, getUnitPricePerGb } from '../data/brands';
+import { SITE_CONFIG } from '../data/site';
+
+const cheapestMonthly = [...BRANDS]
+  .filter((b) => b.monthlyEntryPrice !== null)
+  .sort((a, b) => (a.monthlyEntryPrice ?? 999) - (b.monthlyEntryPrice ?? 999))
+  .slice(0, 6);
+
+const lowestUnitGb = [...BRANDS]
+  .filter((b) => b.monthlyEntryPrice !== null && b.monthlyEntryTrafficGb !== null)
+  .map((b) => ({ ...b, unit: getUnitPricePerGb(b.monthlyEntryPrice, b.monthlyEntryTrafficGb)! }))
+  .sort((a, b) => a.unit - b.unit)
+  .slice(0, 6);
+
+const oneTimeBrands = BRANDS.filter((b) => b.oneTimePrice !== null);
+
+const rankingFaqs = [
+  {
+    q: '机场排行榜前六名是如何确定的？',
+    a: '前六名（快狸、极连云、光年梯、大佬云、光速云、暮光加速）为本站结合站长实测与编辑推荐重点展示的品牌顺序，第 7 至 30 名按统一数据库固定顺位归档。本榜单不包装为第三方客观测速跑分榜，读者可结合每 GB 单价榜与筛选器按自身需求自由排序。',
+  },
+  {
+    q: '榜单中的套餐价格与资料来源是什么？',
+    a: '全站 30 家品牌与全部在售套餐价格均来自站长核对的原始品牌套餐档案及官网公开标价，统一由单一数据源（src/data/brands.ts）与统一计费模块（src/utils/pricing.ts）驱动，并在首页、排行榜、品牌详情页与计算器同步更新。',
+  },
+  {
+    q: '缺少流量或节点明细的品牌是如何处理的？',
+    a: '对于原始资料中暂未提供具体入门流量额度或节点地区清单的品牌（例如部分品牌的入门档流量），本站不在前台补造或猜测数据，统一如实留空或标注“见官网”，并在购买前建议先于官网控制台确认。',
+  },
+  {
+    q: '如何避免被“折合月价”误导？',
+    a: '机场夯将月付入门价、年付实付总额与一次性不限时总价分列。购买年付方案前需同时核对一次性预付总金额，避免仅凭折合月价做决策。',
+  },
+  {
+    q: '榜单中的优惠码如何使用？',
+    a: '点击对应品牌的优惠码按钮即可复制，进入官网注册并选择套餐后，在结算页面的优惠码输入框粘贴验证是否生效。',
+  },
+];
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '2026–2027 完整机场排行榜（30 家）',
+  itemListOrder: 'https://schema.org/ItemListOrderAscending',
+  numberOfItems: BRANDS.length,
+  itemListElement: BRANDS.map((b) => ({
+    '@type': 'ListItem',
+    position: b.rank,
+    name: b.name,
+    url: `${SITE_CONFIG.url}/brands/${b.slug}/`,
+  })),
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: rankingFaqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout
+  title="2026–2027 机场排行榜：30 家机场排名与套餐价格对比 | 机场夯"
+  description="机场夯 2026–2027 完整机场排行榜，固定展示前六名与全部 30 家品牌套餐价格、月付入门、不限时流量包、每 GB 单价子榜及专属优惠码。"
+  canonicalPath="/ranking/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '机场排行榜', url: '/ranking/' },
+  ]}
+  schemas={[itemListSchema, faqSchema]}
+>
+  <section class="relative bg-[#F2F0E8] swiss-rule-grid py-10 border-b border-[#D8D2C5] overflow-hidden">
+    <BotanicalOrnament variant="leaf" class="w-28 h-28 absolute top-2 right-6 opacity-35 hidden md:block" />
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-4 relative z-10">
+      <div class="flex items-center gap-3">
+        <span class="font-mono-num text-xs font-bold text-[#A83D35] uppercase tracking-widest">RANKING ARCHIVE // 30 BRANDS</span>
+        <span class="stamp-forest font-mono-num text-[10px] font-bold px-2 py-0.5">2026–2027</span>
+      </div>
+      <h1 class="font-serif-display text-3xl sm:text-4xl font-extrabold text-[#24251F]">2026–2027 机场排行榜：30 家品牌排名与价格对比</h1>
+      <p class="text-base text-[#5A5B53] max-w-3xl leading-relaxed">
+        <strong class="text-[#24251F]">核心结论：</strong>本页汇总全部 30 家机场的月付入门价、月度流量、不限时方案与专属优惠码。前六名严格固定为快狸、极连云、光年梯、大佬云、光速云、暮光加速；第 7–30 名按统一数据库固定排序，每家均配备独立收藏档案。
+      </p>
+    </div>
+  </section>
+
+  <!-- 分类速查子榜 -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-10">
+    <h2 class="font-serif-display text-2xl font-bold text-[#24251F] mb-5">分类速查子榜（按月付门槛 / 单 GB 成本 / 不限时套餐）</h2>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="ticket-card p-5 min-w-0">
+        <h3 class="text-base font-bold text-[#24251F] pb-3 border-b border-[#D8D2C5]">月付入门门槛最低</h3>
+        <ul class="mt-3 space-y-2.5 text-sm">
+          {cheapestMonthly.map((b) => (
+            <li class="flex items-center justify-between gap-2">
+              <a href={`/brands/${b.slug}/`} class="font-medium text-[#24251F] hover:text-[#A83D35]">#{b.rank} {b.name}</a>
+              <span class="font-mono-num text-[#193F32] font-bold">¥{b.monthlyEntryPrice}/月 ({b.monthlyEntryTrafficGb ?? '—'}GB)</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="ticket-card p-5 min-w-0">
+        <h3 class="text-base font-bold text-[#24251F] pb-3 border-b border-[#D8D2C5]">月付每 GB 单价最低</h3>
+        <ul class="mt-3 space-y-2.5 text-sm">
+          {lowestUnitGb.map((b) => (
+            <li class="flex items-center justify-between gap-2">
+              <a href={`/brands/${b.slug}/`} class="font-medium text-[#24251F] hover:text-[#A83D35]">#{b.rank} {b.name}</a>
+              <span class="font-mono-num text-[#193F32] font-bold">¥{b.unit}/GB (¥{b.monthlyEntryPrice}/{b.monthlyEntryTrafficGb}G)</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="ticket-card p-5 min-w-0">
+        <h3 class="text-base font-bold text-[#24251F] pb-3 border-b border-[#D8D2C5]">提供一次性不限时套餐</h3>
+        <ul class="mt-3 space-y-2.5 text-sm">
+          {oneTimeBrands.map((b) => (
+            <li class="flex items-center justify-between gap-2">
+              <a href={`/brands/${b.slug}/`} class="font-medium text-[#24251F] hover:text-[#A83D35]">#{b.rank} {b.name}</a>
+              <span class="font-mono-num text-[#A83D35] font-bold">¥{b.oneTimePrice} / {b.oneTimeTrafficGb ? `${b.oneTimeTrafficGb}GB` : '专线'}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 完整 30 家收藏档案式排行榜 -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-12">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6 pb-3 border-b border-[#D8D2C5]">
+      <h2 class="font-serif-display text-2xl font-bold text-[#24251F]">完整 30 家机场收藏档案榜</h2>
+      <a href="/tools/" class="text-sm font-semibold text-[#193F32] hover:text-[#A83D35]">使用多条件筛选与对比器 →</a>
+    </div>
+
+    <div class="space-y-4">
+      {BRANDS.map((b) => {
+        const unit = getUnitPricePerGb(b.monthlyEntryPrice, b.monthlyEntryTrafficGb);
+        const altPlan = b.annualPrice
+          ? `年付 ¥${b.annualPrice}`
+          : b.oneTimePrice
+            ? `一次性 ¥${b.oneTimePrice}`
+            : '—';
+        return (
+          <article class={`ticket-card p-4 sm:p-5 ${b.isTopSix ? 'border-l-4 border-l-[#A83D35]' : ''}`}>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+              <!-- 巨型排名编号与大字品牌名 -->
+              <div class="lg:col-span-5 min-w-0 flex items-baseline gap-4">
+                <span class={`font-serif-display text-3xl sm:text-4xl font-extrabold leading-none emboss-number shrink-0 ${b.isTopSix ? 'text-[#A83D35]' : 'text-[#5A5B53]'}`}>
+                  {b.rank < 10 ? `0${b.rank}` : b.rank}
+                </span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h3 class="font-serif-display text-xl sm:text-2xl font-bold text-[#24251F]">
+                      <a href={`/brands/${b.slug}/`} class="hover:text-[#193F32] transition-colors">{b.name}</a>
+                    </h3>
+                    {b.isTopSix && (
+                      <span class="stamp-vermilion font-mono-num text-[10px] font-bold px-1.5 py-0.5">TOP 06</span>
+                    )}
+                  </div>
+                  <p class="text-xs sm:text-sm text-[#5A5B53] mt-1 line-clamp-1">{b.tagline}</p>
+                </div>
+              </div>
+
+              <!-- 森林绿价格票据 -->
+              <div class="lg:col-span-4 min-w-0 grid grid-cols-3 gap-2 bg-[#F2F0E8] border border-[#D8D2C5] p-3 font-mono-num text-xs">
+                <div>
+                  <div class="text-[#5A5B53]">月付入门</div>
+                  <div class="font-bold text-[#193F32] text-sm mt-0.5">{b.monthlyEntryPrice !== null ? `¥${b.monthlyEntryPrice}` : '—'}</div>
+                </div>
+                <div>
+                  <div class="text-[#5A5B53]">流量 / 单GB</div>
+                  <div class="font-bold text-[#24251F] mt-0.5">
+                    {b.monthlyEntryTrafficGb ? `${b.monthlyEntryTrafficGb}G` : '见官网'}
+                    {unit ? ` · ¥${unit}` : ''}
+                  </div>
+                </div>
+                <div>
+                  <div class="text-[#5A5B53]">年付/不限时</div>
+                  <div class="font-bold text-[#24251F] mt-0.5">{altPlan}</div>
+                </div>
+              </div>
+
+              <!-- 优惠码与档案入口 -->
+              <div class="lg:col-span-3 min-w-0 flex flex-wrap items-center justify-end gap-2">
+                {b.couponCode && (
+                  <button
+                    type="button"
+                    data-copy-coupon={b.couponCode}
+                    class="stamp-vermilion font-mono-num text-xs font-bold px-2.5 py-2 hover:bg-[#A83D35] hover:text-white transition-colors min-h-[44px]"
+                  >
+                    券: {b.couponCode}
+                  </button>
+                )}
+                <a
+                  href={`/brands/${b.slug}/`}
+                  class="px-3.5 py-2 border border-[#D8D2C5] hover:border-[#24251F] text-xs font-semibold text-[#24251F] min-h-[44px] inline-flex items-center"
+                >
+                  档案
+                </a>
+                <a
+                  href={b.affUrl}
+                  target="_blank"
+                  rel="noopener noreferrer sponsored"
+                  class="px-3.5 py-2 bg-[#193F32] hover:bg-[#A83D35] text-[#F2F0E8] text-xs font-semibold transition-colors min-h-[44px] inline-flex items-center"
+                >
+                  官网 ↗
+                </a>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- 榜单收录口径与方法论说明 -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-12">
+    <div class="ticket-card p-6 sm:p-8 prose-editorial max-w-none">
+      <h2>榜单收录口径、比较标准与数据透明度说明</h2>
+      <ul>
+        <li><strong>收录范围与顺位说明</strong>：本榜共收录 30 家唯一品牌。前六名（快狸、极连云、光年梯、大佬云、光速云、暮光加速）为本站编辑重点推荐顺位，第 7–30 名按固定归档顺位排列，不将推荐顺序包装为全网客观测速跑分。</li>
+        <li><strong>价格比较与计算标准</strong>：月付入门价与一次性不限时总价分开呈现；每 GB 单价统一按“入门月付标价 ÷ 月度流量（GB）”在 1x 倍率口径下估算（更多周期核算请见 <a href="/airport-prices/">套餐价格数据库</a> 与 <a href="/recommend/">机场推荐完整指南</a>）。</li>
+        <li><strong>未知字段处理与更新机制</strong>：未在原始资料中明确列出的流量或地区数量，页面一律留空或提示以官方结算页为准，绝不编造测速成绩或在线率。全站最近数据核查日期为 <span class="font-mono-num font-semibold">{SITE_CONFIG.updatedAt}</span>。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-12">
+    <div class="ticket-card p-6 sm:p-8">
+      <h2 class="font-serif-display text-xl font-bold text-[#24251F] mb-4 pb-3 border-b border-[#D8D2C5]">排行榜常见问题</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {rankingFaqs.map((f) => (
+          <div>
+            <h3 class="text-sm font-bold text-[#193F32]">{f.q}</h3>
+            <p class="text-sm text-[#5A5B53] mt-1.5 leading-relaxed">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

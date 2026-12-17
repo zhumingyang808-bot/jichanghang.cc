@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { BRANDS } from '../data/brands';
+import { calcPackageCost, formatPriceLabel, formatTraffic, formatUnitPrice } from '../utils/pricing';
+
+const annualRows = BRANDS.flatMap((b) =>
+  b.packages
+    .filter((p) => p.billingCycle === '年付')
+    .map((p) => ({ brand: b, pkg: p, cost: calcPackageCost(p) }))
+);
+---
+
+<BaseLayout
+  title="2026–2027 年付机场套餐比较：实付总额、月均折算与风险分析 | 机场夯"
+  description="专门汇总 2026–2027 年付机场套餐真实数据，按全年总额度（12 周期）计算每 GB 实际成本与折合月均，对比快狸森狸、光年梯年付限时与暮光加速年付轻量。"
+  canonicalPath="/annual-plans/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '套餐价格数据库', url: '/airport-prices/' },
+    { name: '年付套餐比较', url: '/annual-plans/' },
+  ]}
+>
+  <section class="stage-midnight text-[#F3F0E8] py-10 border-b border-[#B49A6A]/35">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-3">
+      <span class="font-mono-num text-xs font-bold text-[#D7BF91] uppercase tracking-widest">ANNUAL PLANS // {annualRows.length} 档年付方案</span>
+      <h1 class="font-serif-display text-3xl sm:text-4xl font-extrabold">2026–2027 年付机场套餐比较与周期成本研究</h1>
+      <p class="text-sm sm:text-base text-[#A7B2A1] max-w-3xl">
+        年付套餐单位成本计算严格遵守 <code>年付金额 ÷ 确认的全年总额度</code>，并将折合月均与实际一次性支付总额明确分离，避免将“月均参考价”误作按月扣费。
+      </p>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+    <div class="bg-white border border-[#D9D3C4] overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-[#EAE5D9] text-[#252923] font-mono-num text-xs">
+          <tr>
+            <th class="p-3.5">品牌</th>
+            <th class="p-3.5">套餐名称</th>
+            <th class="p-3.5">年付实付</th>
+            <th class="p-3.5">折合月均</th>
+            <th class="p-3.5">每周期流量（×12）</th>
+            <th class="p-3.5">原价单 GB</th>
+            <th class="p-3.5">折后参考</th>
+            <th class="p-3.5">入口</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#EAE5D9]">
+          {annualRows.map(({ brand, pkg, cost }) => (
+            <tr class="hover:bg-[#FCFAF5]">
+              <td class="p-3.5 font-bold"><a href={`/brands/${brand.slug}/`} class="text-[#102D25] hover:text-[#B64B3E]">{brand.name}</a></td>
+              <td class="p-3.5 font-medium">{pkg.name}</td>
+              <td class="p-3.5 font-mono-num font-bold text-[#102D25]">{formatPriceLabel(pkg.price, '年付')}</td>
+              <td class="p-3.5 font-mono-num text-[#585D54]">¥{cost.annualMonthlyEquivalent?.toFixed(2)}/月</td>
+              <td class="p-3.5 font-mono-num">{formatTraffic(pkg.trafficGb)}（全年 {cost.effectiveTotalTrafficGb ?? '—'} GB）</td>
+              <td class="p-3.5 font-mono-num font-semibold">{formatUnitPrice(cost.originalUnitCost)}</td>
+              <td class="p-3.5 font-mono-num text-[#B64B3E]">{pkg.discountedPrice ? `¥${pkg.discountedPrice}/年 (${formatUnitPrice(cost.discountedUnitCost)})` : '—'}</td>
+              <td class="p-3.5"><a href={brand.affUrl} target="_blank" rel="sponsored noopener noreferrer" class="text-xs font-semibold text-[#102D25] underline">官网 →</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="bg-[#FCFAF5] border border-[#D9D3C4] p-6 space-y-3 text-sm text-[#585D54]">
+      <h2 class="font-serif-display text-xl font-bold text-[#252923]">年付适用边界与风险提示</h2>
+      <p>1. 年付方案虽然把月均支出压低到 ¥7.42–¥10.00 区间，但每周期未用完流量通常月底清零，不跨月结转。</p>
+      <p>2. 首次接触任何品牌时，仍建议先购一个月付入门档验证本地电信/联通/移动宽带晚高峰连通性，再切换年付。相关工具：<a href="/tools/annual-monthly-compare/" class="text-[#102D25] underline font-semibold">月付年付比较器</a> · <a href="/tools/annual-equivalent/" class="text-[#102D25] underline font-semibold">年付折算计算器</a>。</p>
+    </div>
+  </section>
+</BaseLayout>

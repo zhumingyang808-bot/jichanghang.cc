@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="关于机场夯（jichanghang.cc）| 中文机场推荐与价格数据库"
+  description="了解机场夯的站点定位、统一品牌数据源维护方式与编辑团队联系方式。"
+  canonicalPath="/about/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '关于机场夯', url: '/about/' },
+  ]}
+>
+  <section class="max-w-4xl mx-auto px-4 sm:px-6 pt-10">
+    <div class="ticket-card p-6 sm:p-8 prose-editorial max-w-none">
+      <h1>关于机场夯（jichanghang.cc）</h1>
+      <p><strong>机场夯</strong>是一个专注于中文机场推荐、30 家品牌数据库维护、多周期套餐价格核算、线路技术解析与代理客户端教程的独立信息平台。</p>
+      <h2>我们的三个核心工作原则</h2>
+      <ul>
+        <li><strong>统一数据源</strong>：首页、排行榜、专题分类、选型计算器与品牌档案均调用同一份规范化品牌数据库，避免跨页价格或排名信息自相矛盾。</li>
+        <li><strong>严守计费口径</strong>：明确区分月付入门价、年付实付总额与一次性不限时总价，提供透明的每 GB 单价换算工具。</li>
+        <li><strong>实操教程配套</strong>：为 Clash Verge Rev、Mihomo、Shadowrocket、Stash、v2rayN、v2rayNG、sing-box、Hiddify、Karing 提供基于官方发布渠道的安装与排障指南。</li>
+      </ul>
+      <p>延伸阅读：<a href="/methodology/">评测与收录方法论</a> · <a href="/privacy/">隐私政策与免责声明</a></p>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { DICTIONARY_TERMS } from '../../data/dictionary';
+import { SITE_CONFIG } from '../../data/site';
+
+const categories = ['全部', '线路与架构', '协议与加密', '计费与流量', '网络性能', '客户端基础'] as const;
+
+const termSetSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'DefinedTermSet',
+  name: '机场夯网络研究词典',
+  url: `${SITE_CONFIG.url}/dictionary/`,
+  hasDefinedTerm: DICTIONARY_TERMS.map((t) => ({
+    '@type': 'DefinedTerm',
+    name: t.term,
+    termCode: t.enName,
+    url: `${SITE_CONFIG.url}/dictionary/${t.slug}/`,
+    description: t.summary,
+  })),
+};
+---
+
+<BaseLayout
+  title="网络研究词典（40 个核心术语）：IPLC/BGP/倍率/TUN 原理解析 | 机场夯"
+  description="机场夯网络研究词典收录 40 个中文机场与跨境网络核心术语，涵盖专线架构、代理协议、流量倍率计费、网络性能指标与客户端分流机制。"
+  canonicalPath="/dictionary/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '网络研究词典', url: '/dictionary/' },
+  ]}
+  schemas={[termSetSchema]}
+>
+  <section class="stage-midnight text-[#F3F0E8] py-10 border-b border-[#B49A6A]/35">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-3">
+      <span class="font-mono-num text-xs font-bold text-[#D7BF91] uppercase tracking-widest">NETWORK DICTIONARY // {DICTIONARY_TERMS.length} TERMS</span>
+      <h1 class="font-serif-display text-3xl sm:text-4xl font-extrabold">网络研究词典（40 个核心术语体系）</h1>
+      <p class="text-sm sm:text-base text-[#A7B2A1] max-w-3xl">
+        系统整理跨境网络传输、代理协议、计费倍率、网络指标与客户端分流共 40 个核心词条，每条均配备独立 URL 与结构化定义（DefinedTermSet）。
+      </p>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+    {categories.slice(1).map((cat) => {
+      const list = DICTIONARY_TERMS.filter((t) => t.category === cat);
+      return (
+        <div class="space-y-4">
+          <h2 class="font-serif-display text-2xl font-bold text-[#252923] pb-2 border-b border-[#B49A6A]/45">
+            {cat}（{list.length} 词条）
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {list.map((t) => (
+              <a href={`/dictionary/${t.slug}/`} class="bg-white border border-[#D9D3C4] hover:border-[#102D25] p-5 transition-colors group">
+                <div class="font-mono-num text-[10px] text-[#B64B3E] uppercase tracking-wider">{t.enName}</div>
+                <h3 class="font-serif-display text-lg font-bold text-[#252923] group-hover:text-[#102D25] mt-1">{t.term}</h3>
+                <p class="text-xs text-[#585D54] mt-2 leading-relaxed line-clamp-2">{t.summary}</p>
+              </a>
+            ))}
+          </div>
+        </div>
+      );
+    })}
+  </section>
+</BaseLayout>

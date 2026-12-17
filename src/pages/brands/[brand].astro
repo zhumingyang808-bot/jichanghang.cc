@@ -1,0 +1,293 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BotanicalOrnament from '../../components/BotanicalOrnament.astro';
+import { BRANDS, getUnitPricePerGb, type Brand } from '../../data/brands';
+import { getBrandEditorialMeta } from '../../data/brandEditorial';
+import { SITE_CONFIG } from '../../data/site';
+
+export function getStaticPaths() {
+  return BRANDS.map((brand) => ({
+    params: { brand: brand.slug },
+    props: { brand },
+  }));
+}
+
+interface Props {
+  brand: Brand;
+}
+
+const { brand } = Astro.props;
+const unitPrice = getUnitPricePerGb(brand.monthlyEntryPrice, brand.monthlyEntryTrafficGb);
+const oneTimeUnit = getUnitPricePerGb(brand.oneTimePrice, brand.oneTimeTrafficGb);
+const editorial = getBrandEditorialMeta(brand.slug, brand.name, brand.tagline);
+
+const neighbors = BRANDS.filter((b) => b.slug !== brand.slug).slice(0, 4);
+
+const brandFaqs = [
+  {
+    q: `${brand.name} 的入门套餐价格是多少？`,
+    a:
+      brand.monthlyEntryPrice !== null
+        ? `${brand.name} 的月付入门套餐标价为 ¥${brand.monthlyEntryPrice}/月${brand.monthlyEntryTrafficGb ? `（包含 ${brand.monthlyEntryTrafficGb}GB 月度流量，折合约 ¥${unitPrice}/GB）` : ''}。${brand.oneTimePrice ? `此外还提供 ¥${brand.oneTimePrice} 的一次性不限时方案。` : ''}`
+        : `${brand.name} 当前主力记录为一次性不限时套餐，标价 ¥${brand.oneTimePrice}${brand.oneTimeTrafficGb ? `（包含 ${brand.oneTimeTrafficGb}GB 总流量，折合约 ¥${oneTimeUnit}/GB）` : ''}。`,
+  },
+  {
+    q: `${brand.name} 有专属优惠码吗？`,
+    a: brand.couponCode
+      ? `有的，当前可尝试使用优惠码「${brand.couponCode}」（${brand.couponNote || '具体折扣及适用套餐请以官网结算页面为准'}）。`
+      : '当前品牌资料中暂未收录专属优惠码，下单前可留意其官网控制台是否有节日或长周期活动。',
+  },
+  {
+    q: `新手购买 ${brand.name} 建议使用什么客户端？`,
+    a: 'Windows/macOS 桌面端推荐使用 Clash Verge Rev 或 v2rayN，iOS 推荐使用 Shadowrocket 或 Stash，Android 推荐使用 v2rayNG 或 Hiddify。购买前请在官网控制台核对对应订阅格式。',
+  },
+];
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: `${brand.name}评测（2026–2027）：套餐价格、优惠码与购买建议`,
+  datePublished: '2026-12-16',
+  dateModified: SITE_CONFIG.updatedAt,
+  author: { '@type': 'Organization', name: SITE_CONFIG.name },
+  publisher: { '@id': `${SITE_CONFIG.url}/#organization` },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: brandFaqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout
+  title={`${brand.name}评测（2026–2027）：套餐价格、优惠码与档案 | 机场夯`}
+  description={`${brand.name}深度档案与评测：${brand.tagline}。查看完整套餐价格表、每 GB 单价核算、优惠码${brand.couponCode ? `（${brand.couponCode}）` : ''}、适用人群与官方入口。`}
+  canonicalPath={`/brands/${brand.slug}/`}
+  ogType="article"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '品牌档案库', url: '/brands/' },
+    { name: brand.name, url: `/brands/${brand.slug}/` },
+  ]}
+  schemas={[articleSchema, faqSchema]}
+>
+  <section class="relative bg-[#F2F0E8] swiss-rule-grid py-10 border-b border-[#D8D2C5] overflow-hidden">
+    <BotanicalOrnament variant="leaf" class="w-32 h-32 absolute -bottom-4 right-8 opacity-30 hidden md:block" />
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-8 min-w-0 space-y-4">
+          <div class="flex flex-wrap items-center gap-2.5 text-xs font-mono-num">
+            <span class="stamp-vermilion font-bold px-2.5 py-1">
+              ARCHIVE N°{brand.rank < 10 ? `0${brand.rank}` : brand.rank}{brand.isTopSix ? ' · 固定主推' : ''}
+            </span>
+            {brand.foundedYear && (
+              <span class="px-2.5 py-1 bg-white border border-[#D8D2C5] text-[#24251F]">
+                开业时间：{brand.foundedYear}
+              </span>
+            )}
+            <span class="px-2.5 py-1 bg-white border border-[#D8D2C5] text-[#5A5B53]">
+              核查日期：{SITE_CONFIG.updatedAt}
+            </span>
+          </div>
+
+          <h1 class="font-serif-display text-3xl sm:text-4xl font-extrabold text-[#24251F]">
+            {brand.name}怎么样？2026–2027 收藏档案与套餐评测
+          </h1>
+
+          <p class="text-base text-[#5A5B53] leading-relaxed border-l-2 border-[#193F32] pl-4 bg-white/70 py-2">
+            <strong class="text-[#24251F]">核心结论（Answer-First）：</strong>{brand.tagline}。
+            {brand.monthlyEntryPrice !== null
+              ? `月付门槛为 ¥${brand.monthlyEntryPrice}/月${brand.monthlyEntryTrafficGb ? `（${brand.monthlyEntryTrafficGb}GB，折合约 ¥${unitPrice}/GB）` : ''}。`
+              : `主打一次性不限时流量包 ¥${brand.oneTimePrice}。`}
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <a
+              href={brand.affUrl}
+              target="_blank"
+              rel="noopener noreferrer sponsored"
+              class="inline-flex items-center gap-2 px-6 py-3 bg-[#193F32] hover:bg-[#A83D35] text-[#F2F0E8] font-semibold text-sm transition-colors min-h-[46px]"
+            >
+              <span>前往 {brand.name} 官网入口 ↗</span>
+            </a>
+            {brand.couponCode && (
+              <button
+                type="button"
+                data-copy-coupon={brand.couponCode}
+                class="stamp-vermilion inline-flex items-center gap-2 px-4 py-3 bg-white hover:bg-[#A83D35] hover:text-white text-sm font-mono-num font-bold min-h-[46px] transition-colors"
+              >
+                复制优惠码: {brand.couponCode}
+              </button>
+            )}
+          </div>
+          {brand.linkProtocol === 'http' && (
+            <p class="text-xs text-[#A83D35]">提示：该品牌原始登记入口为 HTTP 协议，跳转后请核对浏览器地址栏页面。</p>
+          )}
+        </div>
+
+        <!-- 右侧收藏档案票据摘要 -->
+        <div class="lg:col-span-4 min-w-0 ticket-card p-5 space-y-3 text-sm">
+          <div class="flex items-center justify-between pb-2 border-b border-[#D8D2C5]">
+            <span class="font-mono-num text-xs font-bold text-[#A83D35] uppercase">ARCHIVAL TICKET</span>
+            <span class="font-mono-num text-xs text-[#5A5B53]">#{brand.rank}</span>
+          </div>
+          <div class="flex justify-between py-2 border-b border-dashed border-[#D8D2C5]">
+            <span class="text-[#5A5B53]">月付入门</span>
+            <span class="font-mono-num font-bold text-[#193F32]">{brand.monthlyEntryPrice !== null ? `¥${brand.monthlyEntryPrice}/月` : '无月付记录'}</span>
+          </div>
+          <div class="flex justify-between py-2 border-b border-dashed border-[#D8D2C5]">
+            <span class="text-[#5A5B53]">年付方案</span>
+            <span class="font-mono-num font-bold text-[#24251F]">{brand.annualPrice ? `¥${brand.annualPrice}/年` : '以官网为准'}</span>
+          </div>
+          <div class="flex justify-between py-2 border-b border-dashed border-[#D8D2C5]">
+            <span class="text-[#5A5B53]">不限时一次性</span>
+            <span class="font-mono-num font-bold text-[#A83D35]">{brand.oneTimePrice ? `¥${brand.oneTimePrice}` : '以官网为准'}</span>
+          </div>
+          <div class="flex justify-between py-2">
+            <span class="text-[#5A5B53]">设备数量限制</span>
+            <span class="font-medium text-[#24251F] text-right">{brand.deviceLimit || '以官方说明为准'}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <div class="lg:col-span-8 min-w-0 space-y-8">
+      <!-- 套餐价格票据表 -->
+      <div class="ticket-card p-6">
+        <h2 class="font-serif-display text-xl font-bold text-[#24251F] mb-4">{brand.name} 套餐档位与成本明细</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[480px] border-collapse text-sm">
+            <thead>
+              <tr class="bg-[#F2F0E8] border-b border-[#D8D2C5]">
+                <th class="p-3 text-left font-semibold">套餐名称</th>
+                <th class="p-3 text-left font-semibold">计费周期</th>
+                <th class="p-3 text-left font-semibold">原价 / 折后参考</th>
+                <th class="p-3 text-left font-semibold">流量额度</th>
+                <th class="p-3 text-left font-semibold">每 GB 估算</th>
+              </tr>
+            </thead>
+            <tbody>
+              {brand.packages.map((pkg) => {
+                const u = getUnitPricePerGb(pkg.discountedPrice ?? pkg.price, pkg.trafficGb);
+                return (
+                  <tr class="border-b border-[#E7E2D5]">
+                    <td class="p-3 font-medium text-[#24251F]">
+                      {pkg.name}
+                      {pkg.note && <div class="text-xs text-[#5A5B53] mt-0.5">{pkg.note}</div>}
+                    </td>
+                    <td class="p-3 font-mono-num">{pkg.billingCycle}</td>
+                    <td class="p-3 font-mono-num">
+                      ¥{pkg.price}
+                      {pkg.discountedPrice && <span class="text-[#193F32] ml-1.5 font-bold">(折后 ¥{pkg.discountedPrice})</span>}
+                    </td>
+                    <td class="p-3 font-mono-num">{pkg.trafficGb ? `${pkg.trafficGb} GB / ${pkg.trafficReset}` : pkg.trafficReset}</td>
+                    <td class="p-3 font-mono-num font-bold text-[#193F32]">{u ? `¥${u}` : '—'}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        {brand.couponNote && (
+          <p class="mt-4 text-xs text-[#24251F] bg-[#F2F0E8] border border-[#D8D2C5] p-3">
+            <strong>优惠说明：</strong>{brand.couponNote}
+          </p>
+        )}
+      </div>
+
+      <!-- 技术参数、定位、套餐差异与历史价格记录 -->
+      <div class="ticket-card p-6 prose-editorial max-w-none">
+        <h2>品牌定位与套餐结构差异</h2>
+        <p><strong>品牌定位：</strong>{editorial.positioning}</p>
+        <p><strong>套餐结构与选择差异：</strong>{editorial.packageDiff}</p>
+        <p><strong>流量刷新规则：</strong>{editorial.refreshRule}</p>
+
+        <h2>技术配置与客户端兼容性</h2>
+        <ul>
+          <li><strong>线路架构：</strong>{brand.lineTypes.join('、')}</li>
+          <li><strong>协议支持：</strong>{brand.protocols.join('、')}</li>
+          <li><strong>节点地区：</strong>{brand.regions.join('、')}</li>
+          <li><strong>客户端支持：</strong>支持 <a href="/clients/clash-verge-rev/">Clash Verge Rev</a>、<a href="/clients/shadowrocket/">Shadowrocket</a>、<a href="/clients/v2rayn/">v2rayN</a>、<a href="/clients/v2rayng/">v2rayNG</a>、<a href="/clients/karing/">Karing</a> 等主流客户端（具体订阅格式以官网控制台为准）。</li>
+          <li><strong>流媒体与 AI 支持情况：</strong>{brand.unlocks.join('、')}</li>
+          <li><strong>资料来源：</strong>{brand.sourceNote}</li>
+        </ul>
+
+        <h2>适合人群与购买前注意事项</h2>
+        <h3>适合人群</h3>
+        <ul>
+          {brand.suitableFor.map((item) => <li>{item}</li>)}
+        </ul>
+        <h3>购买前注意事项</h3>
+        <ul>
+          {brand.cautions.map((item) => <li>{item}</li>)}
+          <li>首次使用建议优先购买月付方案验证本地运营商晚高峰连通性，再决定是否升级长周期套餐。</li>
+        </ul>
+
+        <h2>价格与套餐历史记录</h2>
+        <ul>
+          {editorial.priceHistory.map((h) => (
+            <li><span class="font-mono-num font-semibold">{h.date}</span>：{h.note}</li>
+          ))}
+        </ul>
+        <p>延伸阅读：<a href={editorial.relatedGuide.href}>{editorial.relatedGuide.title}</a></p>
+      </div>
+
+      <!-- 品牌专属 FAQ -->
+      <div class="ticket-card p-6">
+        <h2 class="font-serif-display text-xl font-bold text-[#24251F] mb-4">{brand.name} 常见问题（FAQ）</h2>
+        <div class="space-y-4">
+          {brandFaqs.map((f) => (
+            <div class="border-b border-[#E7E2D5] last:border-b-0 pb-4 last:pb-0">
+              <h3 class="text-base font-bold text-[#193F32]">{f.q}</h3>
+              <p class="text-sm text-[#5A5B53] mt-1.5 leading-relaxed">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- 侧边栏 -->
+    <aside class="lg:col-span-4 min-w-0 space-y-6">
+      <div class="ticket-card p-5">
+        <h2 class="text-xs font-mono-num font-bold uppercase tracking-wider text-[#A83D35] mb-3">核心特点标签</h2>
+        <div class="flex flex-wrap gap-2">
+          {brand.highlights.map((h) => (
+            <span class="text-xs px-2.5 py-1 bg-[#E7E2D5] border border-[#B59B70]/40 text-[#193F32] font-medium">{h}</span>
+          ))}
+        </div>
+      </div>
+
+      <div class="ticket-card p-5 space-y-3">
+        <h2 class="text-xs font-mono-num font-bold uppercase tracking-wider text-[#193F32]">配套选型工具与教程</h2>
+        <ul class="space-y-2 text-sm">
+          <li><a href="/tools/#calculator" class="text-[#24251F] hover:text-[#A83D35] font-medium">→ 用计算器核算 {brand.name} 单 GB 成本</a></li>
+          <li><a href="/tools/#compare" class="text-[#24251F] hover:text-[#A83D35] font-medium">→ 与其他品牌横向对比</a></li>
+          <li><a href="/clients/clash-verge-rev/" class="text-[#24251F] hover:text-[#A83D35] font-medium">→ Clash Verge Rev 订阅导入教程</a></li>
+          <li><a href="/clients/shadowrocket/" class="text-[#24251F] hover:text-[#A83D35] font-medium">→ iPhone 小火箭 Shadowrocket 教程</a></li>
+          <li><a href="/ranking/" class="text-[#24251F] hover:text-[#A83D35] font-medium">→ 返回 30 家完整排行榜</a></li>
+        </ul>
+      </div>
+
+      <div class="ticket-card p-5 space-y-3">
+        <h2 class="text-xs font-mono-num font-bold uppercase tracking-wider text-[#5A5B53]">同库其他品牌参考</h2>
+        <ul class="space-y-2.5 text-sm">
+          {neighbors.map((n) => (
+            <li class="flex items-center justify-between">
+              <a href={`/brands/${n.slug}/`} class="font-medium text-[#24251F] hover:text-[#A83D35]">#{n.rank} {n.name}</a>
+              <span class="font-mono-num text-xs text-[#193F32] font-semibold">
+                {n.monthlyEntryPrice !== null ? `¥${n.monthlyEntryPrice}/月` : `¥${n.oneTimePrice} 一次性`}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </aside>
+  </section>
+</BaseLayout>

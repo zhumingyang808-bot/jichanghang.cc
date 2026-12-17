@@ -1,0 +1,533 @@
+---
+import { BRANDS } from '../data/brands';
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+
+const serializedBrands = JSON.stringify(
+  BRANDS.map((b) => ({
+    rank: b.rank,
+    name: b.name,
+    slug: b.slug,
+    monthlyEntryPrice: b.monthlyEntryPrice,
+    monthlyEntryTrafficGb: b.monthlyEntryTrafficGb,
+    annualPrice: b.annualPrice,
+    annualTrafficGb: b.annualTrafficGb,
+    oneTimePrice: b.oneTimePrice,
+    oneTimeTrafficGb: b.oneTimeTrafficGb,
+    couponCode: b.couponCode,
+    lineTypes: b.lineTypes,
+    protocols: b.protocols,
+    affUrl: b.affUrl,
+    packages: b.packages,
+  }))
+);
+---
+
+<section id="decision-workbench" class="space-y-8" data-brands={serializedBrands}>
+  <!-- 1. 套餐价格 / 每 GB 单价 / 月付与年付成本对比计算器 -->
+  <div id="calculator" class="ticket-card p-5 sm:p-7">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-[#D8D2C5]">
+      <div>
+        <span class="font-mono-num text-xs font-bold uppercase tracking-widest text-[#A83D35]">TOOL 01 // COST & UNIT PRICE</span>
+        <h2 class="font-serif-display text-xl sm:text-2xl font-bold text-[#24251F] mt-1">机场套餐价格、每 GB 单价与月/年付成本计算器</h2>
+      </div>
+      <span class="stamp-forest font-mono-num text-[11px] font-bold px-2.5 py-0.5">严守周期口径 · 不混算</span>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-5 min-w-0 space-y-4">
+        <div>
+          <label for="calc-brand" class="block text-xs font-semibold text-[#24251F] mb-1.5">选择品牌（30 家真实数据）或自定义输入</label>
+          <select
+            id="calc-brand"
+            class="w-full bg-[#F2F0E8] border border-[#D8D2C5] px-3 py-2.5 text-sm text-[#24251F] min-h-[44px]"
+          >
+            <option value="custom">自定义参数计算</option>
+            {BRANDS.map((b) => (
+              <option value={b.slug} selected={b.slug === 'kuaili'}>
+                #{b.rank} {b.name} {b.monthlyEntryPrice ? `(¥${b.monthlyEntryPrice}/月)` : '(一次性)'}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="calc-cycle" class="block text-xs font-semibold text-[#24251F] mb-1.5">计费周期</label>
+            <select id="calc-cycle" class="w-full bg-[#F2F0E8] border border-[#D8D2C5] px-3 py-2.5 text-sm text-[#24251F] min-h-[44px]">
+              <option value="monthly">月付</option>
+              <option value="annual">年付（12个月）</option>
+              <option value="onetime">一次性不限时</option>
+            </select>
+          </div>
+          <div>
+            <label for="calc-price" class="block text-xs font-semibold text-[#24251F] mb-1.5">实付总额（人民币 ¥）</label>
+            <input
+              id="calc-price"
+              type="number"
+              min="1"
+              step="0.01"
+              value="15"
+              class="w-full bg-[#F2F0E8] border border-[#D8D2C5] px-3 py-2.5 text-sm font-mono-num text-[#24251F] min-h-[44px]"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="calc-gb" class="block text-xs font-semibold text-[#24251F] mb-1.5">周期流量 / 总流量（GB）</label>
+            <input
+              id="calc-gb"
+              type="number"
+              min="1"
+              step="1"
+              value="66"
+              class="w-full bg-[#F2F0E8] border border-[#D8D2C5] px-3 py-2.5 text-sm font-mono-num text-[#24251F] min-h-[44px]"
+            />
+          </div>
+          <div>
+            <label for="calc-multiplier" class="block text-xs font-semibold text-[#24251F] mb-1.5">节点平均倍率（默认 1x）</label>
+            <input
+              id="calc-multiplier"
+              type="number"
+              min="0.1"
+              step="0.1"
+              value="1"
+              class="w-full bg-[#F2F0E8] border border-[#D8D2C5] px-3 py-2.5 text-sm font-mono-num text-[#24251F] min-h-[44px]"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="calc-discount" class="block text-xs font-semibold text-[#24251F] mb-1.5">优惠折扣（例如 8 折填 0.8，无折扣填 1）</label>
+          <input
+            id="calc-discount"
+            type="number"
+            min="0.1"
+            max="1"
+            step="0.05"
+            value="1"
+            class="w-full bg-[#F2F0E8] border border-[#D8D2C5] px-3 py-2.5 text-sm font-mono-num text-[#24251F] min-h-[44px]"
+          />
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 min-w-0 grid grid-cols-1 sm:grid-cols-2 gap-4 content-start">
+        <div class="bg-[#F2F0E8] border border-[#D8D2C5] p-4">
+          <div class="text-xs text-[#5A5B53]">折后实际应付</div>
+          <div id="out-payable" class="text-2xl font-bold font-mono-num text-[#A83D35] mt-1">¥15.00</div>
+          <div id="out-cycle-note" class="text-xs text-[#24251F] mt-1">月付口径 · 每周期支付</div>
+        </div>
+
+        <div class="bg-[#F2F0E8] border border-[#D8D2C5] p-4">
+          <div class="text-xs text-[#5A5B53]">折算每 GB 实际单价</div>
+          <div id="out-unit" class="text-2xl font-bold font-mono-num text-[#193F32] mt-1">¥0.227 / GB</div>
+          <div id="out-effective-gb" class="text-xs text-[#24251F] mt-1">1x 倍率下可用 66 GB</div>
+        </div>
+
+        <div class="bg-[#F2F0E8] border border-[#D8D2C5] p-4 sm:col-span-2">
+          <div class="text-xs font-semibold text-[#193F32] mb-2">月付 vs 年付 / 12 个月总支出与流量利用率估算</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono-num">
+            <div>
+              <div class="text-xs text-[#5A5B53]">折合月均支出</div>
+              <div id="out-monthly-eq" class="text-base font-bold text-[#24251F] mt-0.5">¥15.00 / 月</div>
+            </div>
+            <div>
+              <div class="text-xs text-[#5A5B53]">12 个月预估</div>
+              <div id="out-yearly-eq" class="text-base font-bold text-[#24251F] mt-0.5">¥180.00 / 年</div>
+            </div>
+            <div>
+              <div class="text-xs text-[#5A5B53]">日均可用流量</div>
+              <div id="out-daily-gb" class="text-base font-bold text-[#193F32] mt-0.5">2.20 GB / 天</div>
+            </div>
+            <div>
+              <div class="text-xs text-[#5A5B53]">1080P 视频约合</div>
+              <div id="out-video-hrs" class="text-base font-bold text-[#A83D35] mt-0.5">~33 小时</div>
+            </div>
+          </div>
+          <p id="out-advice" class="text-xs text-[#5A5B53] mt-3 leading-relaxed border-t border-[#D8D2C5] pt-2.5">
+            提示：月付适合先验证本地晚高峰兼容性；年付仅在确认长期稳定需求时考虑折算月均成本。
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 多条件筛选器 -->
+  <div id="filter" class="ticket-card p-5 sm:p-7">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-[#D8D2C5]">
+      <div>
+        <span class="font-mono-num text-xs font-bold uppercase tracking-widest text-[#193F32]">TOOL 02 // FILTER BY BUDGET & TRAFFIC</span>
+        <h2 class="font-serif-display text-xl sm:text-2xl font-bold text-[#24251F] mt-1">按预算、流量需求与计费周期筛选 30 家机场</h2>
+      </div>
+      <div id="filter-count" class="text-sm font-mono-num font-bold text-[#A83D35]">匹配：30 家品牌</div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-6">
+      <div>
+        <label for="f-budget" class="block text-xs font-semibold text-[#24251F] mb-1">月付预算上限</label>
+        <select id="f-budget" class="w-full border border-[#D8D2C5] bg-[#F2F0E8] px-3 py-2 text-sm min-h-[44px]">
+          <option value="all">不限预算</option>
+          <option value="18">¥18/月 及以下</option>
+          <option value="20">¥20/月 及以下</option>
+          <option value="25">¥25/月 及以下</option>
+        </select>
+      </div>
+      <div>
+        <label for="f-traffic" class="block text-xs font-semibold text-[#24251F] mb-1">最低月度流量要求</label>
+        <select id="f-traffic" class="w-full border border-[#D8D2C5] bg-[#F2F0E8] px-3 py-2 text-sm min-h-[44px]">
+          <option value="0">不限流量</option>
+          <option value="100">≥ 100 GB / 月</option>
+          <option value="140">≥ 140 GB / 月</option>
+          <option value="150">≥ 150 GB / 月</option>
+        </select>
+      </div>
+      <div>
+        <label for="f-cycle" class="block text-xs font-semibold text-[#24251F] mb-1">支持计费方式</label>
+        <select id="f-cycle" class="w-full border border-[#D8D2C5] bg-[#F2F0E8] px-3 py-2 text-sm min-h-[44px]">
+          <option value="all">全部周期</option>
+          <option value="monthly">提供月付方案</option>
+          <option value="annual">提供年付方案</option>
+          <option value="onetime">提供一次性不限时</option>
+        </select>
+      </div>
+      <div>
+        <label for="f-coupon" class="block text-xs font-semibold text-[#24251F] mb-1">优惠码 / 排序</label>
+        <select id="f-coupon" class="w-full border border-[#D8D2C5] bg-[#F2F0E8] px-3 py-2 text-sm min-h-[44px]">
+          <option value="rank">按固定榜单顺序</option>
+          <option value="price_asc">月付门槛由低到高</option>
+          <option value="unit_asc">每 GB 单价由低到高</option>
+          <option value="has_coupon">仅看有优惠码品牌</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="filter-results" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {BRANDS.slice(0, compact ? 6 : 30).map((b) => {
+        const unit = b.monthlyEntryPrice && b.monthlyEntryTrafficGb ? (b.monthlyEntryPrice / b.monthlyEntryTrafficGb).toFixed(3) : null;
+        return (
+          <div class="border border-[#D8D2C5] bg-[#F2F0E8] p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono-num text-xs font-bold text-[#A83D35]">#{b.rank}</span>
+                {b.couponCode && (
+                  <button type="button" data-copy-coupon={b.couponCode} class="font-mono-num text-xs px-2 py-0.5 stamp-vermilion hover:bg-[#A83D35] hover:text-white transition-colors">
+                    券: {b.couponCode}
+                  </button>
+                )}
+              </div>
+              <h3 class="text-base font-bold text-[#24251F] mt-2">
+                <a href={`/brands/${b.slug}/`} class="hover:text-[#193F32] transition-colors">{b.name}</a>
+              </h3>
+              <p class="text-xs text-[#5A5B53] mt-1 line-clamp-2">{b.tagline}</p>
+            </div>
+            <div class="pt-2 border-t border-[#D8D2C5] flex items-center justify-between text-xs font-mono-num">
+              <span class="text-[#193F32] font-semibold">
+                {b.monthlyEntryPrice !== null ? `¥${b.monthlyEntryPrice}/月` : `¥${b.oneTimePrice} 一次性`}
+                {unit ? ` · ¥${unit}/GB` : ''}
+              </span>
+              <a href={`/brands/${b.slug}/`} class="text-[#A83D35] font-semibold hover:underline">档案 →</a>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+
+  {!compact && (
+    <>
+      <!-- 3. 品牌横向对比工具 -->
+      <div id="compare" class="ticket-card p-5 sm:p-7">
+        <div class="pb-4 mb-5 border-b border-[#D8D2C5]">
+          <span class="font-mono-num text-xs font-bold uppercase tracking-widest text-[#A83D35]">TOOL 03 // SIDE-BY-SIDE COMPARE</span>
+          <h2 class="font-serif-display text-xl sm:text-2xl font-bold text-[#24251F] mt-1">机场品牌横向对比工具</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+          <div>
+            <label for="cmp-a" class="block text-xs font-semibold text-[#24251F] mb-1">对比品牌 A</label>
+            <select id="cmp-a" class="w-full border border-[#D8D2C5] bg-[#F2F0E8] px-3 py-2 text-sm min-h-[44px]">
+              {BRANDS.map((b) => <option value={b.slug} selected={b.slug === 'kuaili'}>#{b.rank} {b.name}</option>)}
+            </select>
+          </div>
+          <div>
+            <label for="cmp-b" class="block text-xs font-semibold text-[#24251F] mb-1">对比品牌 B</label>
+            <select id="cmp-b" class="w-full border border-[#D8D2C5] bg-[#F2F0E8] px-3 py-2 text-sm min-h-[44px]">
+              {BRANDS.map((b) => <option value={b.slug} selected={b.slug === 'jilianyun'}>#{b.rank} {b.name}</option>)}
+            </select>
+          </div>
+          <div>
+            <label for="cmp-c" class="block text-xs font-semibold text-[#24251F] mb-1">对比品牌 C</label>
+            <select id="cmp-c" class="w-full border border-[#D8D2C5] bg-[#F2F0E8] px-3 py-2 text-sm min-h-[44px]">
+              {BRANDS.map((b) => <option value={b.slug} selected={b.slug === 'guangsuyun'}>#{b.rank} {b.name}</option>)}
+            </select>
+          </div>
+        </div>
+        <div id="compare-table-wrap" class="overflow-x-auto"></div>
+      </div>
+
+      <!-- 4. 购买前检查清单 -->
+      <div id="checklist" class="ticket-card p-5 sm:p-7">
+        <div class="pb-4 mb-5 border-b border-[#D8D2C5]">
+          <span class="font-mono-num text-xs font-bold uppercase tracking-widest text-[#193F32]">TOOL 04 // PRE-PURCHASE CHECKLIST</span>
+          <h2 class="font-serif-display text-xl sm:text-2xl font-bold text-[#24251F] mt-1">机场购买前 8 项必核对检查清单</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm" id="checklist-items">
+          {[
+            '已确认首单优先选择月付小套餐，实测本地宽带晚高峰连通性后再决定长周期。',
+            '已核对计费周期与流量刷新周期（每30天重置 vs 每月固定日重置 vs 不限时）。',
+            '已换算每 GB 实际单价，避免只看“年付折算月价”而忽略一次性预付总金额。',
+            '已检查目标服务商官网结算页是否成功应用优惠码及叠加规则。',
+            '已确认同时在线设备数限制与家庭/多终端共享规则。',
+            '已核对常用客户端（Clash Verge Rev / Shadowrocket / v2rayNG / sing-box）的订阅格式兼容性。',
+            '已了解节点倍率政策（1x 常规消耗与高倍率专线消耗差异）。',
+            '已妥善保存官网入口与独立订阅地址，切勿将含个人 Token 的订阅链接发给他人。',
+          ].map((text, idx) => (
+            <label class="flex items-start gap-3 p-3.5 border border-[#D8D2C5] bg-[#F2F0E8] cursor-pointer hover:border-[#193F32] transition-colors">
+              <input type="checkbox" class="mt-1 w-4 h-4 accent-[#193F32] shrink-0" />
+              <span><strong class="font-mono-num text-[#A83D35] mr-1">0{idx + 1}.</strong>{text}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+    </>
+  )}
+</section>
+
+<script is:inline>
+  (function () {
+    const root = document.getElementById('decision-workbench');
+    if (!root) return;
+    const brands = JSON.parse(root.getAttribute('data-brands') || '[]');
+    const bySlug = Object.fromEntries(brands.map((b) => [b.slug, b]));
+
+    const calcBrand = document.getElementById('calc-brand');
+    const calcCycle = document.getElementById('calc-cycle');
+    const calcPrice = document.getElementById('calc-price');
+    const calcGb = document.getElementById('calc-gb');
+    const calcMult = document.getElementById('calc-multiplier');
+    const calcDisc = document.getElementById('calc-discount');
+
+    const outPayable = document.getElementById('out-payable');
+    const outCycleNote = document.getElementById('out-cycle-note');
+    const outUnit = document.getElementById('out-unit');
+    const outEffGb = document.getElementById('out-effective-gb');
+    const outMonthlyEq = document.getElementById('out-monthly-eq');
+    const outYearlyEq = document.getElementById('out-yearly-eq');
+    const outDailyGb = document.getElementById('out-daily-gb');
+    const outVideoHrs = document.getElementById('out-video-hrs');
+    const outAdvice = document.getElementById('out-advice');
+
+    function syncFromBrand() {
+      const slug = calcBrand?.value;
+      const b = bySlug[slug];
+      if (!b) return;
+      if (b.monthlyEntryPrice !== null) {
+        calcCycle.value = 'monthly';
+        calcPrice.value = String(b.monthlyEntryPrice);
+        calcGb.value = String(b.monthlyEntryTrafficGb || 100);
+      } else if (b.oneTimePrice !== null) {
+        calcCycle.value = 'onetime';
+        calcPrice.value = String(b.oneTimePrice);
+        calcGb.value = String(b.oneTimeTrafficGb || 100);
+      } else if (b.annualPrice !== null) {
+        calcCycle.value = 'annual';
+        calcPrice.value = String(b.annualPrice);
+        calcGb.value = String(b.annualTrafficGb || 50);
+      }
+      compute();
+    }
+
+    function compute() {
+      const rawPrice = parseFloat(calcPrice.value);
+      const rawGb = parseFloat(calcGb.value);
+      const rawMult = parseFloat(calcMult.value);
+      const rawDisc = parseFloat(calcDisc.value);
+
+      const price = Number.isFinite(rawPrice) && rawPrice > 0 ? rawPrice : 0;
+      const gb = Number.isFinite(rawGb) && rawGb >= 1 ? rawGb : 1;
+      const mult = Number.isFinite(rawMult) && rawMult >= 0.1 ? rawMult : 1;
+      const disc = Number.isFinite(rawDisc) ? Math.min(1, Math.max(0.1, rawDisc)) : 1;
+      const cycle = calcCycle.value;
+
+      const payable = price * disc;
+      const effGb = gb / mult;
+      let totalPeriodGb = effGb;
+      let monthlyEq = payable;
+      let yearlyEq = payable * 12;
+      let cycleText = '月付口径 · 每周期支付';
+
+      if (cycle === 'annual') {
+        totalPeriodGb = effGb * 12;
+        monthlyEq = payable / 12;
+        yearlyEq = payable;
+        cycleText = '年付口径 · 按 12 个月均摊流量计算';
+      } else if (cycle === 'onetime') {
+        totalPeriodGb = effGb;
+        monthlyEq = payable;
+        yearlyEq = payable;
+        cycleText = '一次性不限时总流量口径（非月付订阅）';
+      }
+
+      const unitPrice = totalPeriodGb > 0 ? payable / totalPeriodGb : 0;
+
+      outPayable.textContent = '¥' + payable.toFixed(2);
+      outCycleNote.textContent = cycleText;
+      outUnit.textContent = '¥' + unitPrice.toFixed(3) + ' / GB';
+      outEffGb.textContent = mult + 'x 倍率下有效可用 ' + totalPeriodGb.toFixed(0) + ' GB';
+
+      const monthlyGb = cycle === 'annual' ? effGb : totalPeriodGb;
+      if (outDailyGb) outDailyGb.textContent = (monthlyGb / 30).toFixed(2) + ' GB / 天';
+      if (outVideoHrs) outVideoHrs.textContent = '~' + Math.round(monthlyGb / 2) + ' 小时';
+
+      if (cycle === 'onetime') {
+        outMonthlyEq.textContent = '一次性买断';
+        outYearlyEq.textContent = '¥' + payable.toFixed(2) + ' 总计';
+        outAdvice.textContent = '不限时流量包按总流量一次计费，适合低频备用；若每月稳定消耗超过 60GB，周期月付通常更划算。';
+      } else {
+        outMonthlyEq.textContent = '¥' + monthlyEq.toFixed(2) + ' / 月';
+        outYearlyEq.textContent = '¥' + yearlyEq.toFixed(2) + ' / 年';
+        outAdvice.textContent =
+          cycle === 'annual'
+            ? '年付虽然折合月均更低，但需一次性预付 ¥' + payable.toFixed(2) + '，建议先测试本地网络再考虑。'
+            : '月付试错成本最低；按当前参数连续使用 12 个月总计 ¥' + yearlyEq.toFixed(2) + '。';
+      }
+    }
+
+    calcBrand?.addEventListener('change', syncFromBrand);
+    [calcCycle, calcPrice, calcGb, calcMult, calcDisc].forEach((el) => el?.addEventListener('input', compute));
+    compute();
+
+    const fBudget = document.getElementById('f-budget');
+    const fTraffic = document.getElementById('f-traffic');
+    const fCycle = document.getElementById('f-cycle');
+    const fCoupon = document.getElementById('f-coupon');
+    const fCount = document.getElementById('filter-count');
+    const fResults = document.getElementById('filter-results');
+
+    function renderFilter() {
+      if (!fResults) return;
+      const maxBudget = fBudget.value === 'all' ? Infinity : parseFloat(fBudget.value);
+      const minTraffic = parseInt(fTraffic.value, 10) || 0;
+      const cycle = fCycle.value;
+      const sortMode = fCoupon.value;
+
+      let list = brands.filter((b) => {
+        if (maxBudget !== Infinity) {
+          if (b.monthlyEntryPrice === null || b.monthlyEntryPrice > maxBudget) return false;
+        }
+        if (minTraffic > 0) {
+          if (!b.monthlyEntryTrafficGb || b.monthlyEntryTrafficGb < minTraffic) return false;
+        }
+        if (cycle === 'monthly' && b.monthlyEntryPrice === null) return false;
+        if (cycle === 'annual' && b.annualPrice === null) return false;
+        if (cycle === 'onetime' && b.oneTimePrice === null) return false;
+        if (sortMode === 'has_coupon' && !b.couponCode) return false;
+        return true;
+      });
+
+      if (sortMode === 'price_asc') {
+        list.sort((a, b) => (a.monthlyEntryPrice ?? 9999) - (b.monthlyEntryPrice ?? 9999));
+      } else if (sortMode === 'unit_asc') {
+        const unit = (x) =>
+          x.monthlyEntryPrice && x.monthlyEntryTrafficGb ? x.monthlyEntryPrice / x.monthlyEntryTrafficGb : 9999;
+        list.sort((a, b) => unit(a) - unit(b));
+      } else {
+        list.sort((a, b) => a.rank - b.rank);
+      }
+
+      fCount.textContent = '匹配：' + list.length + ' 家品牌';
+      if (list.length === 0) {
+        fResults.innerHTML =
+          '<div class="col-span-full p-6 bg-[#F2F0E8] border border-[#D8D2C5] text-center text-sm text-[#5A5B53]">当前筛选条件下暂无匹配套餐，请放宽预算或流量限制。</div>';
+        return;
+      }
+
+      fResults.innerHTML = list
+        .map((b) => {
+          const u =
+            b.monthlyEntryPrice && b.monthlyEntryTrafficGb
+              ? ' · ¥' + (b.monthlyEntryPrice / b.monthlyEntryTrafficGb).toFixed(3) + '/GB'
+              : '';
+          const priceStr =
+            b.monthlyEntryPrice !== null
+              ? '¥' + b.monthlyEntryPrice + '/月' + (b.monthlyEntryTrafficGb ? ' (' + b.monthlyEntryTrafficGb + 'GB)' : '')
+              : '¥' + b.oneTimePrice + ' 一次性';
+          const couponBtn = b.couponCode
+            ? `<button type="button" data-copy-coupon="${b.couponCode}" class="font-mono-num text-xs px-2 py-0.5 stamp-vermilion hover:bg-[#A83D35] hover:text-white transition-colors">券: ${b.couponCode}</button>`
+            : '';
+          return `
+            <div class="border border-[#D8D2C5] bg-[#F2F0E8] p-4 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono-num text-xs font-bold text-[#A83D35]">#${b.rank}</span>
+                  ${couponBtn}
+                </div>
+                <h3 class="text-base font-bold text-[#24251F] mt-2">
+                  <a href="/brands/${b.slug}/" class="hover:text-[#193F32] transition-colors">${b.name}</a>
+                </h3>
+                <p class="text-xs text-[#5A5B53] mt-1">${priceStr}${u}</p>
+              </div>
+              <div class="pt-2 border-t border-[#D8D2C5] flex items-center justify-between text-xs font-mono-num">
+                <a href="${b.affUrl}" target="_blank" rel="noopener noreferrer sponsored" class="text-[#193F32] hover:text-[#A83D35] font-semibold">官网入口 ↗</a>
+                <a href="/brands/${b.slug}/" class="text-[#A83D35] font-semibold hover:underline">完整档案 →</a>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    [fBudget, fTraffic, fCycle, fCoupon].forEach((el) => el?.addEventListener('change', renderFilter));
+
+    const cmpA = document.getElementById('cmp-a');
+    const cmpB = document.getElementById('cmp-b');
+    const cmpC = document.getElementById('cmp-c');
+    const cmpWrap = document.getElementById('compare-table-wrap');
+
+    function renderCompare() {
+      if (!cmpWrap || !cmpA || !cmpB || !cmpC) return;
+      const items = [bySlug[cmpA.value], bySlug[cmpB.value], bySlug[cmpC.value]].filter(Boolean);
+      const rows = [
+        ['榜单顺位', (b) => '#' + b.rank],
+        ['月付入门价', (b) => (b.monthlyEntryPrice !== null ? '¥' + b.monthlyEntryPrice + '/月' : '无月付记录')],
+        ['月度入门流量', (b) => (b.monthlyEntryTrafficGb ? b.monthlyEntryTrafficGb + ' GB' : '以官网为准')],
+        ['月付每 GB 估算', (b) => (b.monthlyEntryPrice && b.monthlyEntryTrafficGb ? '¥' + (b.monthlyEntryPrice / b.monthlyEntryTrafficGb).toFixed(3) + '/GB' : '—')],
+        ['年付最低方案', (b) => (b.annualPrice ? '¥' + b.annualPrice + '/年 (' + (b.annualTrafficGb || '—') + 'GB/月)' : '未单独列出')],
+        ['一次性不限时', (b) => (b.oneTimePrice ? '¥' + b.oneTimePrice + ' (' + (b.oneTimeTrafficGb ? b.oneTimeTrafficGb + 'GB' : '见官网') + ')' : '未单独列出')],
+        ['专属优惠码', (b) => b.couponCode || '暂无'],
+        ['线路特征', (b) => (b.lineTypes || []).join('、')],
+        ['协议支持', (b) => (b.protocols || []).join('、')],
+      ];
+
+      cmpWrap.innerHTML = `
+        <table class="w-full min-w-[540px] border-collapse text-sm bg-white">
+          <thead>
+            <tr class="bg-[#F2F0E8] text-[#24251F]">
+              <th class="p-3 text-left font-semibold border border-[#D8D2C5]">对比维度</th>
+              ${items.map((b) => `<th class="p-3 text-left font-semibold border border-[#D8D2C5]"><a href="/brands/${b.slug}/" class="hover:text-[#A83D35]">#${b.rank} ${b.name}</a></th>`).join('')}
+            </tr>
+          </thead>
+          <tbody>
+            ${rows
+              .map(
+                ([label, fn]) => `
+              <tr class="even:bg-[#F2F0E8]/50">
+                <td class="p-3 font-medium text-[#24251F] border border-[#D8D2C5]">${label}</td>
+                ${items.map((b) => `<td class="p-3 font-mono-num text-[#193F32] border border-[#D8D2C5]">${fn(b)}</td>`).join('')}
+              </tr>
+            `
+              )
+              .join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    [cmpA, cmpB, cmpC].forEach((el) => el?.addEventListener('change', renderCompare));
+    renderCompare();
+  })();
+</script>

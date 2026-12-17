@@ -1,0 +1,22 @@
+文件或路由,标题,原有效汉字,新有效汉字,H2数,FAQ数,关键词归属,资料来源,验收状态
+/recommend/,2026–2027 机场推荐完整指南,922,4554,19,6,机场推荐/2026机场推荐/2027机场推荐,brands.ts+clients.ts+编辑整理,通过
+/airport-prices/,2026–2027 机场套餐价格数据库,302,2081,9,4,机场价格/机场套餐,brands.ts(41档真实套餐),通过
+/ranking/,2026–2027 机场排行榜,1420,1886,6,5,机场排行榜/机场排名,brands.ts(30家固定顺位),通过
+iplc-vs-iepl.md,IPLC 与 IEPL 专线有什么区别？,1257,1996,8,3,IPLC机场/IEPL机场,ITU-T/MEF+brands.ts,通过（P06补强）
+bgp-transit-vs-direct.md,BGP 多线中转与直连线路解析,1069,1935,8,3,BGP机场/中转直连,RFC4271/三网路由+brands.ts,通过（P06补强）
+tun-vs-system-proxy.md,TUN 模式与系统代理有什么区别？,839,1823,8,3,Clash订阅/TUN模式,Mihomo/Clash Verge Rev文档,通过（P06补强）
+peak-hours-performance.md,晚高峰网络表现怎么看？,956,1820,8,3,晚高峰网络表现,TCP拥塞机理+三日观测法,通过（P06补强）
+traffic-multiplier-explained.md,机场节点倍率是什么意思？,836,1722,7,3,机场流量倍率,上下行计费+视频码率+brands.ts,通过（P06补强）
+streaming-unlock-basics.md,流媒体原生 IP 与解锁基础知识,701,1445,5,3,流媒体解锁,IP属性与码率估算,通过
+what-is-airport-node.md,机场节点是什么？,972,1393,5,3,机场节点,代理拓扑结构,通过
+latency-jitter-packet-loss.md,延迟、丢包与抖动如何影响体验？,946,1376,4,3,机场延迟/机场丢包,TCP传输指标,通过
+dns-leak-and-routing-rules.md,规则分流与 DNS 泄漏基础原理,821,1371,6,3,规则分流/DNS泄漏,Mihomo/Shadowrocket逻辑,通过
+subscription-security-and-risks.md,机场订阅链接安全与购买前风险核查,731,1356,5,3,订阅安全与风险,账号安全实践,通过
+unlimited-time-traffic-packs.md,不限时流量套餐适合谁？,800,1321,5,3,不限时流量套餐,brands.ts(6家不限时方案),通过
+subscription-import-troubleshooting.md,机场订阅更新失败与节点全红超时怎么办？,805,1295,3,3,订阅更新失败排查,HTTP状态码与TLS逻辑,通过
+ai-tools-network-requirements.md,ChatGPT、Claude 与 Gemini 网络出口要求,750,1272,3,3,AI工具网络出口,出口地区与风控逻辑,通过
+airport-vs-vpn.md,机场与传统 VPN 有什么区别？,0,1266,5,3,机场和VPN区别,代理协议与分流架构对比,通过（新增）
+monthly-vs-annual-cost.md,月付机场与年付机场怎么选？,683,1245,4,3,月付vs年付机场,brands.ts(月付/年付算例),通过
+per-gb-cost-calculation.md,机场每 GB 成本怎么算？,855,1232,4,3,每GB成本/性价比,brands.ts+算例,通过
+vless-reality-hysteria2-protocols.md,VLESS、Trojan 与 Hysteria2 协议区别,750,1223,5,3,代理协议区别,开源内核协议规范,通过
+airport-risk-and-refund-guide.md,机场购买前风险识别与服务状态判断指南,0,1216,4,3,机场风险识别与避坑,brands.ts+消费风险排查,通过（新增）

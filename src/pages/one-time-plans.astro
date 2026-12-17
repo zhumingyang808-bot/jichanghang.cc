@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { BRANDS } from '../data/brands';
+import { calcPackageCost, formatPriceLabel, formatTraffic, formatUnitPrice } from '../utils/pricing';
+
+const oneTimeRows = BRANDS.flatMap((b) =>
+  b.packages
+    .filter((p) => p.billingCycle === '一次性')
+    .map((p) => ({ brand: b, pkg: p, cost: calcPackageCost(p) }))
+);
+---
+
+<BaseLayout
+  title="2026–2027 一次性不限时机场流量包研究：总价、单 GB 成本与适用周期 | 机场夯"
+  description="汇总数据库全部一次性不限时机场流量包（快狸狸王、极连云、光速云147、U1S1、灵猫、大佬云），按一次性金额 ÷ 总流量计算单价并估算使用周期。"
+  canonicalPath="/one-time-plans/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '套餐价格数据库', url: '/airport-prices/' },
+    { name: '一次性不限时研究', url: '/one-time-plans/' },
+  ]}
+>
+  <section class="stage-midnight text-[#F3F0E8] py-10 border-b border-[#B49A6A]/35">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-3">
+      <span class="font-mono-num text-xs font-bold text-[#D7BF91] uppercase tracking-widest">ONE-TIME PACKS // {oneTimeRows.length} 档一次性方案</span>
+      <h1 class="font-serif-display text-3xl sm:text-4xl font-extrabold">一次性不限时流量包研究与容灾备用策略</h1>
+      <p class="text-sm sm:text-base text-[#A7B2A1] max-w-3xl">
+        一次性流量包按 <code>一次性金额 ÷ 总流量</code> 独立核算，不与月付套餐混淆；未公布明确总流量上限的方案（如大佬云专线独享）不参与单 GB 排名。
+      </p>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+    <div class="bg-white border border-[#D9D3C4] overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-[#EAE5D9] text-[#252923] font-mono-num text-xs">
+          <tr>
+            <th class="p-3.5">品牌</th>
+            <th class="p-3.5">套餐名称</th>
+            <th class="p-3.5">一次性价格</th>
+            <th class="p-3.5">总流量额度</th>
+            <th class="p-3.5">每 GB 成本</th>
+            <th class="p-3.5">备注</th>
+            <th class="p-3.5">入口</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#EAE5D9]">
+          {oneTimeRows.map(({ brand, pkg, cost }) => (
+            <tr class="hover:bg-[#FCFAF5]">
+              <td class="p-3.5 font-bold"><a href={`/brands/${brand.slug}/`} class="text-[#102D25] hover:text-[#B64B3E]">{brand.name}</a></td>
+              <td class="p-3.5 font-medium">{pkg.name}</td>
+              <td class="p-3.5 font-mono-num font-bold text-[#102D25]">{formatPriceLabel(pkg.price, '一次性')}</td>
+              <td class="p-3.5 font-mono-num">{formatTraffic(pkg.trafficGb)}</td>
+              <td class="p-3.5 font-mono-num font-semibold text-[#B64B3E]">{formatUnitPrice(cost.originalUnitCost)}</td>
+              <td class="p-3.5 text-xs text-[#585D54]">{pkg.note ?? pkg.trafficReset}</td>
+              <td class="p-3.5"><a href={brand.affUrl} target="_blank" rel="sponsored noopener noreferrer" class="text-xs font-semibold text-[#102D25] underline">官网 →</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <div class="bg-[#FCFAF5] border border-[#D9D3C4] p-6 text-sm text-[#585D54] space-y-2">
+      <h2 class="font-serif-display text-xl font-bold text-[#252923]">一次性流量包使用周期估算</h2>
+      <p>以光速云 147 斯诺克（¥147 / 247GB）为例：若每月仅用于文本 AI 与资料查询（约 12GB/月），可用约 20.5 个月，折合每月仅约 ¥7.14；若用作主力月付之外的容灾备用，可通过 <a href="/tools/onetime-cycle-estimator/" class="text-[#102D25] underline font-semibold">一次性流量使用周期估算器</a> 测算。</p>
+    </div>
+  </section>
+</BaseLayout>

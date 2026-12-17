@@ -1,0 +1,254 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { BRANDS, getUnitPricePerGb } from '../data/brands';
+import { computeDatabasePricingStats } from '../utils/pricing';
+import { SITE_CONFIG } from '../data/site';
+
+const dbStats = computeDatabasePricingStats(BRANDS);
+
+const monthlyPackages = BRANDS.flatMap((b) =>
+  b.packages
+    .filter((p) => p.billingCycle === '月付')
+    .map((p) => ({ brand: b, pkg: p, unit: getUnitPricePerGb(p.discountedPrice ?? p.price, p.trafficGb) }))
+);
+
+const annualPackages = BRANDS.flatMap((b) =>
+  b.packages
+    .filter((p) => p.billingCycle === '年付')
+    .map((p) => ({
+      brand: b,
+      pkg: p,
+      monthlyEq: ((p.discountedPrice ?? p.price) / 12).toFixed(2),
+      unit: p.trafficGb ? getUnitPricePerGb(p.discountedPrice ?? p.price, p.trafficGb * 12) : null,
+    }))
+);
+
+const oneTimePackages = BRANDS.flatMap((b) =>
+  b.packages
+    .filter((p) => p.billingCycle === '一次性')
+    .map((p) => ({ brand: b, pkg: p, unit: getUnitPricePerGb(p.discountedPrice ?? p.price, p.trafficGb) }))
+);
+
+const priceFaqs = [
+  {
+    q: '为什么机场套餐价格从 ¥15 到 ¥130/月不等？差价主要花在哪里？',
+    a: '决定机场套餐价格的三大核心成本是：跨境传输线路采购成本（普通公网直连 vs BGP 多线中转 vs IEPL/IPLC 专线）、每月分配的可用流量总额（如 66GB vs 150GB vs 1TB），以及落地 IP 类型（常规数据中心机房 IP vs 稀缺原生静态住宅家宽 IP）。',
+  },
+  {
+    q: '一次性不限时套餐和月付套餐应该怎么按每 GB 单价比较？',
+    a: '一次性不限时套餐（如快狸狸王 100G ¥99、光速云 247G ¥147、U1S1 288G ¥168、极连云 600G ¥399）不能错误地当成“每月 100GB–600GB”。它们的每 GB 单价（¥0.58–¥1.00/GB）高于月付（¥0.10–¥0.23/GB），优势在于流量永不按月清零，适合低频使用或容灾备用。',
+  },
+  {
+    q: '优惠码是在首次购买时使用，还是每次续费都能打折？',
+    a: '不同品牌的优惠码规则不同。例如星岛梦 nmw888 明确标注为“新人注册 9 折”，快狸 kl888 标注为符合活动条件的套餐享 8 折（狸王是否适用以结算页为准）。购买前务必在官方结算页面确认折扣是否生效及续费价格。',
+  },
+  {
+    q: '什么是“每 30 天刷新”和“每月固定日重置”？',
+    a: '按购买日起算每 30 天自动恢复满额流量（如快狸周期套餐每 30 天刷新），与按自然月（每月 1 日或账单日）重置流量在短期跨月时体验略有差异，购前可在控制台查看具体账单日说明。',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: priceFaqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout
+  title={`2026–2027 机场套餐价格数据库：${dbStats.totalPackages} 档月付/年付/不限时全量对比 | 机场夯`}
+  description={`机场夯完整套餐价格专题：基于 ${dbStats.totalBrands} 家品牌 ${dbStats.totalPackages} 档真实套餐数据，系统讲解价格构成、月付/年付/不限时成本核算、每 GB 单价对比与常见误区。`}
+  canonicalPath="/airport-prices/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '套餐价格数据库', url: '/airport-prices/' },
+  ]}
+  schemas={[faqSchema]}
+>
+  <section class="bg-[#F3F0E8] border-b border-[#D9D3C4] py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-4">
+      <div class="flex flex-wrap items-center gap-2.5 text-xs font-mono-num">
+        <span class="stamp-vermilion font-bold px-2.5 py-1">PRICING LEDGER // {dbStats.totalPackages} PACKAGES</span>
+        <span class="px-2.5 py-1 bg-white border border-[#D9D3C4] text-[#585D54]">月付 {monthlyPackages.length} 档 · 年付 {annualPackages.length} 档 · 一次性 {oneTimePackages.length} 档 · 核验于 {SITE_CONFIG.updatedAt}</span>
+      </div>
+      <h1 class="font-serif-display text-3xl sm:text-4xl font-extrabold text-[#252923]">
+        2026–2027 机场套餐价格、周期成本与 {dbStats.totalPackages} 档全量数据库
+      </h1>
+      <p class="text-base text-[#585D54] max-w-4xl leading-relaxed bg-white/80 border-l-4 border-[#102D25] pl-4 py-2">
+        <strong class="text-[#252923]">核心结论（Answer-First）：</strong>机场夯严格将全部 <strong>{dbStats.totalPackages} 档真实套餐</strong> 拆分为月付（{monthlyPackages.length} 档）、年付（{annualPackages.length} 档）与一次性不限时（{oneTimePackages.length} 档）三张独立账本，绝不将年付折合月均价与月付入门价混排，也不将一次性总流量误算为月流量。
+      </p>
+      <!-- 实时价格分布统计摘要 -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1 text-xs font-mono-num">
+        <div class="bg-white border border-[#D9D3C4] p-3">
+          <div class="text-[#585D54]">月付最低 / 中位数</div>
+          <div class="text-base font-bold text-[#102D25] mt-0.5">¥{dbStats.monthlyMinPrice} / ¥{dbStats.monthlyMedianPrice}</div>
+        </div>
+        <div class="bg-white border border-[#D9D3C4] p-3">
+          <div class="text-[#585D54]">月付每 GB 区间（{dbStats.knownMonthlyUnitCount} 档已知）</div>
+          <div class="text-base font-bold text-[#102D25] mt-0.5">¥{dbStats.monthlyUnitMin?.toFixed(3)} – ¥{dbStats.monthlyUnitMax?.toFixed(3)}</div>
+        </div>
+        <div class="bg-white border border-[#D9D3C4] p-3">
+          <div class="text-[#585D54]">月付单 GB 中位数</div>
+          <div class="text-base font-bold text-[#B64B3E] mt-0.5">¥{dbStats.monthlyUnitMedian?.toFixed(3)}/GB</div>
+        </div>
+        <div class="bg-white border border-[#D9D3C4] p-3">
+          <div class="text-[#585D54]">预算档可选数（≤20 / ≤30元）</div>
+          <div class="text-base font-bold text-[#252923] mt-0.5">{dbStats.budgetTiers.under20} 档 / {dbStats.budgetTiers.under30} 档</div>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-3 text-xs font-semibold">
+        <a href="/recommend/" class="px-4 py-2 bg-[#193F32] text-[#F2F0E8] hover:bg-[#A83D35] transition-colors">阅读机场推荐完整指南 →</a>
+        <a href="/ranking/" class="px-4 py-2 bg-white border border-[#D8D2C5] text-[#24251F] hover:border-[#193F32] transition-colors">查看 30 家排行榜 →</a>
+        <a href="/value-airports/" class="px-4 py-2 bg-white border border-[#D8D2C5] text-[#24251F] hover:border-[#193F32] transition-colors">每 GB 单价排序榜 →</a>
+        <a href="/tools/#calculator" class="px-4 py-2 bg-white border border-[#D8D2C5] text-[#24251F] hover:border-[#244B36] transition-colors">打开价格计算器 →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 space-y-12">
+    <!-- 价格分析正文 -->
+    <article class="ticket-card p-6 sm:p-10 prose-editorial max-w-none">
+      <h2>一、机场套餐价格是怎么构成的？</h2>
+      <p>
+        对于刚接触跨境代理服务的用户而言，最困惑的问题往往是：“为什么同样写着 100GB–150GB 流量，有的品牌只卖 ¥15/月，有的要 ¥25–¥35/月，而定制静态家宽却标价 ¥700？”理解机场后台的三项刚性成本，就能看懂定价逻辑：
+      </p>
+      <ul>
+        <li><strong>跨境传输通道成本（决定下限）</strong>：普通公网中转机器采购成本较低；而向电信运营商或骨干网代理商采购 IEPL（国际以太网专线）与 IPLC（国际私有租用线）的每 Mbps 月租成本则成倍上升，因此纯专线套餐很难做到极低单价。</li>
+        <li><strong>月度流量配额与并发带宽（决定档位梯度）</strong>：同一家品牌内部通常会按照 66GB–150GB（日常轻量）、300GB（进阶畅享）、1000GB（旗舰大流量）划分价格梯度，满足不同用户的视频和下载消耗。</li>
+        <li><strong>落地出口 IP 属性（决定特殊溢价）</strong>：常规数据中心（IDC）机房共享 IP 成本低；而具备原生当地 ISP 属性、非机房广播段的独立美国静态住宅家宽 IP 属于稀缺资源，对应服务（如 <a href="/brands/kuaili/">快狸美国静态家宽</a>）通常带有更高定价与专属技术支持。</li>
+      </ul>
+
+      <h2>二、月付、年付与一次性不限时套餐的成本账本对比</h2>
+      <p>
+        在比较不同品牌的价格时，必须先统一计费口径。以下是三类周期在资金占用与单位流量成本上的真实差异：
+      </p>
+      <ul>
+        <li><strong>月付周期（共 {monthlyPackages.length} 档）</strong>：本库入门月付集中在 <code>¥15.00 – ¥30.00 / 月</code>，对应流量多在 <code>66GB – 200GB / 月</code> 之间。月付最大的价值在于“按月结算、随时止损”，适合作为所有新品牌的首月测试门槛。</li>
+        <li><strong>年付周期（共 {annualPackages.length} 档）</strong>：本库明确收录了 <a href="/brands/guangnianti/">光年梯年付限时套餐</a>（¥89/年，每月 50GB，折合月均 ¥7.42）与 <a href="/brands/kuaili/">快狸森狸年付小套餐</a>（¥120/年，用码 <code>kl888</code> 折后 ¥96/年，每 30 天刷新 66GB，折合月均 ¥8.00–¥10.00）。相比逐月续费，年付能显著压低年度总支出，但需提前一次支付全年费用。</li>
+        <li><strong>一次性不限时套餐（共 {oneTimePackages.length} 档）</strong>：买断固定总流量（100GB–600GB）或独立通道，永不按月清零。按本库实算，具备明确流量数值的不限时套餐每 GB 单价在 <code>¥0.583 – ¥1.000 / GB</code> 之间，是月付单价（¥0.100–¥0.227/GB）的 3 到 6 倍，但对于月均用量极低（&lt;15GB）或仅作应急备用的用户而言，年化总支出反而更低。</li>
+      </ul>
+
+      <h2>三、价格比较中的四个常见误区与购前核验方法</h2>
+      <ol>
+        <li><strong>误区一：拿“年付折合月均价”直接比“月付入门价”</strong>。折合月均 ¥7.42/月的前提是一次性预付 ¥89，两者现金流与可撤销性完全不同，比较时必须并列标出“一次性实付总额”。</li>
+        <li><strong>误区二：忽略流量额度差异只看月费</strong>。同样 ¥15/月，66GB 与 150GB 的单位成本相差两倍以上（详见 <a href="/knowledge/per-gb-cost-calculation/">每 GB 成本核算体系</a>）。</li>
+        <li><strong>误区三：把“不限时 247GB”当成“每月 247GB”</strong>。一次性流量包的总额度是用完为止的，不能按每月重置来估算视频观看时长。</li>
+        <li><strong>误区四：忽略节点倍率与优惠码适用范围</strong>。部分优惠码仅限特定周期或新注册账号，且高倍率节点会加速扣除流量，购买前务必在 <a href="/tools/#calculator">计算器</a> 中代入倍率试算，并在官方结账页核对最终应付金额。</li>
+      </ol>
+    </article>
+
+    <!-- 一、月付套餐全表（31 档） -->
+    <div>
+      <div class="flex items-baseline gap-3 mb-4 pb-2 border-b border-[#D8D2C5]">
+        <span class="font-serif-display text-3xl font-extrabold text-[#A83D35]">01</span>
+        <h2 class="font-serif-display text-2xl font-bold text-[#24251F]">月付套餐全量明细（共 {monthlyPackages.length} 档）</h2>
+      </div>
+      <div class="overflow-x-auto ticket-card">
+        <table class="w-full min-w-[640px] border-collapse text-sm bg-white">
+          <thead>
+            <tr class="bg-[#F2F0E8] text-[#24251F] border-b border-[#D8D2C5]">
+              <th class="p-3 text-left font-semibold">品牌（主榜顺位）</th>
+              <th class="p-3 text-left font-semibold">套餐名称</th>
+              <th class="p-3 text-left font-semibold">原价 / 折后参考</th>
+              <th class="p-3 text-left font-semibold">月度流量与刷新</th>
+              <th class="p-3 text-left font-semibold">每 GB 估算</th>
+              <th class="p-3 text-right font-semibold">档案</th>
+            </tr>
+          </thead>
+          <tbody>
+            {monthlyPackages.map(({ brand, pkg, unit }) => (
+              <tr class="border-t border-[#E7E2D5] hover:bg-[#F2F0E8]/60">
+                <td class="p-3 font-bold"><a href={`/brands/${brand.slug}/`} class="text-[#24251F] hover:text-[#A83D35]">#{brand.rank} {brand.name}</a></td>
+                <td class="p-3 text-[#24251F]">{pkg.name}</td>
+                <td class="p-3 font-mono-num">
+                  ¥{pkg.price}/月
+                  {pkg.discountedPrice && <span class="text-[#193F32] ml-1.5 font-bold">(折后 ¥{pkg.discountedPrice})</span>}
+                </td>
+                <td class="p-3 font-mono-num text-[#5A5B53]">{pkg.trafficGb ? `${pkg.trafficGb} GB · ${pkg.trafficReset}` : '见官网'}</td>
+                <td class="p-3 font-mono-num font-bold text-[#193F32]">{unit ? `¥${unit}/GB` : '—'}</td>
+                <td class="p-3 text-right"><a href={`/brands/${brand.slug}/`} class="text-xs font-semibold text-[#A83D35] hover:underline">查看 →</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 二、年付套餐全表（2 档） -->
+    <div>
+      <div class="flex items-baseline gap-3 mb-4 pb-2 border-b border-[#D8D2C5]">
+        <span class="font-serif-display text-3xl font-extrabold text-[#A83D35]">02</span>
+        <h2 class="font-serif-display text-2xl font-bold text-[#24251F]">年付套餐明细（共 {annualPackages.length} 档）</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {annualPackages.map(({ brand, pkg, monthlyEq, unit }) => (
+          <div class="ticket-card p-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <a href={`/brands/${brand.slug}/`} class="font-serif-display text-lg font-bold text-[#24251F] hover:text-[#A83D35]">#{brand.rank} {brand.name} · {pkg.name}</a>
+              <span class="font-mono-num text-lg font-bold text-[#193F32]">¥{pkg.price}/年</span>
+            </div>
+            <p class="text-xs font-mono-num text-[#5A5B53]">
+              {pkg.discountedPrice ? `折后参考 ¥${pkg.discountedPrice}/年 · ` : ''}
+              折合月均 ¥{monthlyEq}/月 · 每月 {pkg.trafficGb ?? '—'} GB ({pkg.trafficReset}) · 摊销约 {unit ? `¥${unit}/GB` : '—'}
+            </p>
+            {pkg.note && <p class="text-xs text-[#5A5B53]">{pkg.note}</p>}
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- 三、一次性不限时套餐全表（8 档） -->
+    <div>
+      <div class="flex items-baseline gap-3 mb-4 pb-2 border-b border-[#D8D2C5]">
+        <span class="font-serif-display text-3xl font-extrabold text-[#A83D35]">03</span>
+        <h2 class="font-serif-display text-2xl font-bold text-[#24251F]">一次性 / 不限时套餐明细（共 {oneTimePackages.length} 档）</h2>
+      </div>
+      <div class="overflow-x-auto ticket-card">
+        <table class="w-full min-w-[600px] border-collapse text-sm bg-white">
+          <thead>
+            <tr class="bg-[#F2F0E8] text-[#24251F] border-b border-[#D8D2C5]">
+              <th class="p-3 text-left font-semibold">品牌</th>
+              <th class="p-3 text-left font-semibold">套餐名称</th>
+              <th class="p-3 text-left font-semibold">一次性标价</th>
+              <th class="p-3 text-left font-semibold">包含总流量</th>
+              <th class="p-3 text-left font-semibold">单 GB 成本</th>
+              <th class="p-3 text-left font-semibold">备注</th>
+            </tr>
+          </thead>
+          <tbody>
+            {oneTimePackages.map(({ brand, pkg, unit }) => (
+              <tr class="border-t border-[#E7E2D5] hover:bg-[#F2F0E8]/60">
+                <td class="p-3 font-bold"><a href={`/brands/${brand.slug}/`} class="text-[#24251F] hover:text-[#A83D35]">#{brand.rank} {brand.name}</a></td>
+                <td class="p-3">{pkg.name}</td>
+                <td class="p-3 font-mono-num font-bold text-[#A83D35]">
+                  ¥{pkg.price}
+                  {pkg.discountedPrice && <span class="text-[#193F32] ml-1 text-xs">(折后 ¥{pkg.discountedPrice})</span>}
+                </td>
+                <td class="p-3 font-mono-num">{pkg.trafficGb ? `${pkg.trafficGb} GB` : '见官网'}</td>
+                <td class="p-3 font-mono-num text-[#193F32] font-semibold">{unit ? `¥${unit}/GB` : '—'}</td>
+                <td class="p-3 text-xs text-[#5A5B53]">{pkg.note || pkg.trafficReset}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="ticket-card p-6 sm:p-8">
+      <h2 class="font-serif-display text-2xl font-bold text-[#24251F] mb-5 pb-3 border-b border-[#D8D2C5]">套餐价格与计费常见问题（FAQ）</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {priceFaqs.map((f) => (
+          <div>
+            <h3 class="text-base font-bold text-[#193F32]">{f.q}</h3>
+            <p class="text-sm text-[#5A5B53] mt-1.5 leading-relaxed">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

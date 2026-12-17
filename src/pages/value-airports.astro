@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { BRANDS, getUnitPricePerGb } from '../data/brands';
+
+const rankedByUnit = BRANDS.filter((b) => b.monthlyEntryPrice !== null && b.monthlyEntryTrafficGb !== null)
+  .map((b) => ({
+    ...b,
+    unit: getUnitPricePerGb(b.monthlyEntryPrice, b.monthlyEntryTrafficGb)!,
+  }))
+  .sort((a, b) => a.unit - b.unit);
+---
+
+<BaseLayout
+  title="高性价比机场推荐：按每 GB 成本与流量额度实测核算 | 机场夯"
+  description="不以总价论高低，机场夯按月付入门每 GB 实际单价对 30 家品牌进行核算排序，助你避开低价低流量陷阱。"
+  canonicalPath="/value-airports/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '高性价比机场', url: '/value-airports/' },
+  ]}
+>
+  <section class="bg-[#F2F0E8] swiss-rule-grid py-10 border-b border-[#D8D2C5]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-3">
+      <span class="font-mono-num text-xs font-bold text-[#193F32] uppercase tracking-widest">VALUE PER GB // COST ANALYSIS</span>
+      <h1 class="font-serif-display text-3xl sm:text-4xl font-extrabold text-[#24251F]">高性价比机场推荐：每 GB 单价与流量额度排行</h1>
+      <p class="text-base text-[#5A5B53] max-w-3xl">
+        <strong class="text-[#24251F]">核心结论：</strong>衡量性价比不能只看入门月费，需同时计算“月付实付金额 ÷ 月度流量”。下表按入门月付单 GB 成本由低到高排列，并与 <a href="/tools/" class="text-[#A83D35] underline">每 GB 单价计算器</a> 共用同一数据源。
+      </p>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-10">
+    <div class="overflow-x-auto ticket-card">
+      <table class="w-full min-w-[600px] border-collapse text-sm bg-white">
+        <thead>
+          <tr class="bg-[#F2F0E8] text-[#24251F] border-b border-[#D8D2C5]">
+            <th class="p-3.5 text-left font-semibold">单价位次</th>
+            <th class="p-3.5 text-left font-semibold">品牌（主榜顺位）</th>
+            <th class="p-3.5 text-left font-semibold">月付入门价</th>
+            <th class="p-3.5 text-left font-semibold">月度流量</th>
+            <th class="p-3.5 text-left font-semibold">每 GB 单价</th>
+            <th class="p-3.5 text-right font-semibold">档案与入口</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rankedByUnit.map((b, idx) => (
+            <tr class="border-t border-[#E7E2D5] hover:bg-[#F2F0E8]/60">
+              <td class="p-3.5 font-mono-num font-bold text-[#A83D35]">#{idx + 1}</td>
+              <td class="p-3.5 font-bold">
+                <a href={`/brands/${b.slug}/`} class="text-[#24251F] hover:text-[#193F32]">{b.name}</a>
+                <span class="ml-1.5 text-xs font-normal text-[#5A5B53]">(主榜 #{b.rank})</span>
+              </td>
+              <td class="p-3.5 font-mono-num">¥{b.monthlyEntryPrice}/月</td>
+              <td class="p-3.5 font-mono-num">{b.monthlyEntryTrafficGb} GB</td>
+              <td class="p-3.5 font-mono-num font-bold text-[#193F32]">¥{b.unit}/GB</td>
+              <td class="p-3.5 text-right space-x-2">
+                <a href={`/brands/${b.slug}/`} class="text-xs font-semibold text-[#193F32] hover:text-[#A83D35]">档案</a>
+                <a href={b.affUrl} target="_blank" rel="noopener noreferrer sponsored" class="text-xs font-semibold text-[#A83D35]">官网 ↗</a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</BaseLayout>

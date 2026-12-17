@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="站内搜索：机场品牌、套餐价格、客户端与教程 | 机场夯"
+  description="使用 Pagefind 静态全文检索快速查找机场夯站内的 30 家机场品牌档案、客户端教程与知识库文章。"
+  canonicalPath="/search/"
+  noindex={true}
+  pagefindIgnore={true}
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '站内搜索', url: '/search/' },
+  ]}
+>
+  <section class="bg-[#F2F0E8] swiss-rule-grid py-10 border-b border-[#D8D2C5]">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 space-y-2">
+      <span class="font-mono-num text-xs font-bold text-[#A83D35] uppercase tracking-widest">PAGEFIND FULL-TEXT SEARCH</span>
+      <h1 class="font-serif-display text-3xl font-extrabold text-[#24251F]">机场夯站内全文检索</h1>
+      <p class="text-sm text-[#5A5B53]">支持检索品牌名称（如快狸、极连云）、优惠码、客户端名称或线路术语（如 IEPL、TUN）。</p>
+    </div>
+  </section>
+
+  <section class="max-w-4xl mx-auto px-4 sm:px-6 pt-8">
+    <div class="ticket-card p-6">
+      <div id="jch-search-ui"></div>
+      <noscript>
+        <p class="text-sm text-[#5A5B53]">请启用 JavaScript 使用全文检索，或直接访问 <a href="/ranking/" class="text-[#A83D35] underline">30 家排行榜</a> 与 <a href="/knowledge/" class="text-[#A83D35] underline">知识库目录</a>。</p>
+      </noscript>
+    </div>
+  </section>
+
+  <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+  <script is:inline src="/pagefind/pagefind-ui.js"></script>
+  <script is:inline>
+    window.addEventListener('DOMContentLoaded', function () {
+      if (typeof PagefindUI === 'undefined') return;
+      const ui = new PagefindUI({
+        element: '#jch-search-ui',
+        showSubResults: true,
+        showImages: false,
+        translations: {
+          placeholder: '检索品牌、套餐、客户端或技术术语...',
+          zero_results: '未找到与 [SEARCH_TERM] 匹配的内容，建议尝试缩短关键词或查看全部排行榜。',
+          clear_search: '清空',
+        },
+      });
+      const q = new URLSearchParams(window.location.search).get('q');
+      if (q) ui.triggerSearch(q);
+    });
+  </script>
+</BaseLayout>

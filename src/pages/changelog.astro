@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../data/site';
+---
+
+<BaseLayout
+  title="资料更新记录与版本日志｜机场夯"
+  description="记录机场夯数据库套餐校准、计算模块升级、词典上线及知识专题修订的真实更新日志。"
+  canonicalPath="/changelog/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '资料更新记录', url: '/changelog/' },
+  ]}
+>
+  <section class="stage-midnight text-[#F3F0E8] py-10 border-b border-[#B49A6A]/35">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 space-y-2">
+      <span class="font-mono-num text-xs font-bold text-[#D7BF91]">CHANGELOG // {SITE_CONFIG.updatedAt}</span>
+      <h1 class="font-serif-display text-3xl sm:text-4xl font-extrabold">资料更新记录与校准日志</h1>
+    </div>
+  </section>
+
+  <section class="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-5 text-sm">
+    <div class="bg-white border border-[#D9D3C4] p-6 space-y-2">
+      <div class="font-mono-num text-xs font-bold text-[#B64B3E]">2026-12-17 // V7.0 旗舰升级</div>
+      <ul class="list-disc pl-5 text-[#585D54] space-y-1.5">
+        <li>上线统一计费模块 <code>src/utils/pricing.ts</code>，严格按月付、年付（12周期）、一次性分开计算原价与折后每 GB 成本。</li>
+        <li>核销快狸已下架的 ¥15 月狸套餐，统一调整当前月付入口为「小狸基础版 ¥22/月（150GB）」；补齐暮光加速 3 档完整套餐及 IPLC 年付详情。</li>
+        <li>上线 12 款独立实用工具页（<code>/tools/[slug]/</code>）、6 个新增价格研究专题及 40 词条网络研究词典（<code>/dictionary/</code>）。</li>
+      </ul>
+    </div>
+    <div class="bg-white border border-[#D9D3C4] p-6 space-y-2">
+      <div class="font-mono-num text-xs font-bold text-[#102D25]">2026-12-16 // 建库与首次核验</div>
+      <ul class="list-disc pl-5 text-[#585D54] space-y-1.5">
+        <li>完成 30 家品牌数据库去重归档，锁定前六名固定推荐顺位与 30 条原始推广链接。</li>
+        <li>上线 9 大代理客户端教程与 18 篇基础技术及价格知识文章。</li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
