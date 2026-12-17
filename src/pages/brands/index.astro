@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
 import { BRANDS, getUnitPricePerGb } from '../../data/brands';
 ---
 
@@ -51,7 +52,7 @@ import { BRANDS, getUnitPricePerGb } from '../../data/brands';
                 {unit ? ` · ¥${unit}/GB` : ''}
               </span>
               <div class="flex items-center gap-3">
-                <a href={b.affUrl} target="_blank" rel="noopener noreferrer sponsored" class="text-[#24251F] hover:text-[#A83D35] font-semibold">官网 ↗</a>
+                <AffiliateLink href={b.affUrl} class="text-[#24251F] hover:text-[#A83D35] font-semibold">官网 ↗</AffiliateLink>
                 <a href={`/brands/${b.slug}/`} class="text-[#A83D35] font-semibold hover:underline">档案 →</a>
               </div>
             </div>

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BotanicalOrnament from '../../components/BotanicalOrnament.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
 import { BRANDS, getUnitPricePerGb, type Brand } from '../../data/brands';
 import { getBrandEditorialMeta } from '../../data/brandEditorial';
 import { SITE_CONFIG } from '../../data/site';
@@ -107,14 +108,12 @@ const faqSchema = {
           </p>
 
           <div class="flex flex-wrap items-center gap-3 pt-2">
-            <a
+            <AffiliateLink
               href={brand.affUrl}
-              target="_blank"
-              rel="noopener noreferrer sponsored"
               class="inline-flex items-center gap-2 px-6 py-3 bg-[#193F32] hover:bg-[#A83D35] text-[#F2F0E8] font-semibold text-sm transition-colors min-h-[46px]"
             >
               <span>前往 {brand.name} 官网入口 ↗</span>
-            </a>
+            </AffiliateLink>
             {brand.couponCode && (
               <button
                 type="button"

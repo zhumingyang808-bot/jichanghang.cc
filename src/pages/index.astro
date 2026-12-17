@@ -4,6 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SpatialGeoLab from '../components/SpatialGeoLab.astro';
 import BrandEmblem from '../components/BrandEmblem.astro';
 import DecisionTools from '../components/DecisionTools.astro';
+import AffiliateLink from '../components/AffiliateLink.astro';
 import { BRANDS, TOP_SIX_BRANDS } from '../data/brands';
 import { CLIENTS } from '../data/clients';
 import { SITE_CONFIG } from '../data/site';
@@ -244,9 +245,9 @@ const faqSchema = {
                 <a href={`/tools/?compare=${brand.slug}#compare`} class={`px-3 py-2 border font-semibold min-h-[40px] flex items-center ${isFirst ? 'border-[#B49A6A]/45 text-[#A7B2A1] hover:text-white' : 'border-[#D9D3C4] text-[#585D54] hover:text-[#102D25]'}`}>
                   加入比较
                 </a>
-                <a href={brand.affUrl} target="_blank" rel="sponsored noopener noreferrer" class={`ml-auto px-4 py-2 font-bold min-h-[40px] flex items-center ${isFirst ? 'bg-[#B49A6A] hover:bg-[#D7BF91] text-[#102D25]' : 'bg-[#102D25] hover:bg-[#081F19] text-[#F3F0E8]'}`}>
+                <AffiliateLink href={brand.affUrl} class={`ml-auto px-4 py-2 font-bold min-h-[40px] flex items-center ${isFirst ? 'bg-[#B49A6A] hover:bg-[#D7BF91] text-[#102D25]' : 'bg-[#102D25] hover:bg-[#081F19] text-[#F3F0E8]'}`}>
                   官网入口 →
-                </a>
+                </AffiliateLink>
               </div>
             </article>
           );
@@ -297,7 +298,7 @@ const faqSchema = {
                 <a href={`/brands/${brand.slug}/`} class="px-2.5 py-1.5 border border-[#D9D3C4] hover:border-[#102D25] font-semibold text-[#252923]">详细档案</a>
                 <a href={`/airport-reviews/#${brand.slug}`} class="px-2.5 py-1.5 border border-[#D9D3C4] hover:border-[#102D25] text-[#585D54]">评测</a>
                 <a href={`/tools/?compare=${brand.slug}#compare`} class="px-2.5 py-1.5 border border-[#D9D3C4] hover:border-[#102D25] text-[#585D54]">对比</a>
-                <a href={brand.affUrl} target="_blank" rel="sponsored noopener noreferrer" class="px-3.5 py-1.5 bg-[#102D25] hover:bg-[#081F19] text-[#F3F0E8] font-semibold">官网 →</a>
+                <AffiliateLink href={brand.affUrl} class="px-3.5 py-1.5 bg-[#102D25] hover:bg-[#081F19] text-[#F3F0E8] font-semibold">官网 →</AffiliateLink>
               </div>
             </div>
           );
@@ -323,7 +324,7 @@ const faqSchema = {
           </p>
           <div class="flex flex-wrap gap-3 pt-1">
             <a href="/brands/kuaili/" class="px-4 py-2.5 bg-[#B49A6A] hover:bg-[#D7BF91] text-[#102D25] font-bold text-xs">查看快狸完整档案 →</a>
-            <a href={kuaili.affUrl} target="_blank" rel="sponsored noopener noreferrer" class="px-4 py-2.5 border border-[#B49A6A]/50 text-[#F3F0E8] hover:border-[#D7BF91] text-xs font-semibold">直达官网入口</a>
+            <AffiliateLink href={kuaili.affUrl} class="px-4 py-2.5 border border-[#B49A6A]/50 text-[#F3F0E8] hover:border-[#D7BF91] text-xs font-semibold">直达官网入口</AffiliateLink>
           </div>
         </div>
         <div class="lg:col-span-7 overflow-x-auto bg-[#081F19]/80 border border-[#B49A6A]/30">

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import AffiliateLink from '../components/AffiliateLink.astro';
 import { BRANDS } from '../data/brands';
 
 const brandsWithCoupons = BRANDS.filter((b) => Boolean(b.couponCode));
@@ -37,7 +38,7 @@ const brandsWithCoupons = BRANDS.filter((b) => Boolean(b.couponCode));
           </div>
           <div class="flex items-center gap-2 shrink-0 text-xs">
             <a href={`/brands/${b.slug}/`} class="px-3 py-2 border border-[#D9D3C4] font-semibold text-[#252923]">查看档案</a>
-            <a href={b.affUrl} target="_blank" rel="sponsored noopener noreferrer" class="px-4 py-2 bg-[#102D25] text-[#F3F0E8] font-semibold">前往官网 →</a>
+            <AffiliateLink href={b.affUrl} class="px-4 py-2 bg-[#102D25] text-[#F3F0E8] font-semibold">前往官网 →</AffiliateLink>
           </div>
         </div>
       ))}

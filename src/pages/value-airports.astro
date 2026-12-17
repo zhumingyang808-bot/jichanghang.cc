@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import AffiliateLink from '../components/AffiliateLink.astro';
 import { BRANDS, getUnitPricePerGb } from '../data/brands';
 
 const rankedByUnit = BRANDS.filter((b) => b.monthlyEntryPrice !== null && b.monthlyEntryTrafficGb !== null)
@@ -55,7 +56,7 @@ const rankedByUnit = BRANDS.filter((b) => b.monthlyEntryPrice !== null && b.mont
               <td class="p-3.5 font-mono-num font-bold text-[#193F32]">¥{b.unit}/GB</td>
               <td class="p-3.5 text-right space-x-2">
                 <a href={`/brands/${b.slug}/`} class="text-xs font-semibold text-[#193F32] hover:text-[#A83D35]">档案</a>
-                <a href={b.affUrl} target="_blank" rel="noopener noreferrer sponsored" class="text-xs font-semibold text-[#A83D35]">官网 ↗</a>
+                <AffiliateLink href={b.affUrl} class="text-xs font-semibold text-[#A83D35]">官网 ↗</AffiliateLink>
               </td>
             </tr>
           ))}

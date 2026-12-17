@@ -202,7 +202,7 @@ const brandPayload = BRANDS.map((b) => ({
                 '<div><a href="/brands/' + b.slug + '/" class="font-bold text-sm text-[#102D25]">#' + b.rank + ' ' + b.name + '</a>' +
                 '<div class="font-mono-num text-[#585D54] mt-0.5">¥' + b.monthlyPrice + '/月 · ' + (b.monthlyGb ? b.monthlyGb + 'GB' : '暂未公布') + '</div></div>' +
                 '<div class="text-right font-mono-num"><div class="font-bold text-[#B64B3E]">' + u + '</div>' +
-                '<a href="' + b.affUrl + '" target="_blank" rel="sponsored noopener noreferrer" class="underline text-[#102D25]">官网 →</a></div></div>'
+                '<a href="' + b.affUrl + '" target="_blank" rel="sponsored nofollow noopener noreferrer" class="underline text-[#102D25]">官网 →</a></div></div>'
               );
             })
             .join('');
